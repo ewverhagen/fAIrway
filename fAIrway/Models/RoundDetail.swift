@@ -1,0 +1,277 @@
+import Foundation
+
+
+struct RoundDetail {
+
+    let score: Int
+    let par: Int
+    let putts: Int
+
+    let stableford: Int
+
+    let course: String
+    let date: Date
+
+    let holes: [HoleDetail]
+
+    let shots: [ShotDetail]
+
+}
+
+
+
+// MARK: - Hole Detail
+
+struct HoleDetail: Identifiable {
+
+    let id = UUID()
+
+    let hole: Int
+    let par: Int
+    let score: Int
+    let putts: Int
+
+}
+
+
+
+// MARK: - Shot Detail
+
+struct ShotDetail: Identifiable {
+
+    let id: Int
+
+    let hole: Int
+    let club: String
+    let distance: Int
+    let good: Bool
+
+}
+
+
+
+// MARK: - Display Helpers
+
+extension RoundDetail {
+
+
+    var scoreText: String {
+
+        "\(score)"
+
+    }
+
+
+    var parText: String {
+
+        "\(par)"
+
+    }
+
+
+    var stablefordText: String {
+
+        "\(stableford)"
+
+    }
+
+
+    var puttsText: String {
+
+        "\(putts)"
+
+    }
+
+
+    var holesPlayedText: String {
+
+        "\(holes.count)"
+
+    }
+
+    // MARK: Approach Metrics
+
+    var girCount: Int {
+
+        holes.filter { hole in
+
+            let shotsBeforePutting =
+                hole.score - hole.putts
+
+            return shotsBeforePutting <= hole.par - 2
+
+        }
+        .count
+
+    }
+
+
+
+    var greenReachedCount: Int {
+
+        holes.filter { hole in
+
+            let shotsBeforePutting =
+                hole.score - hole.putts
+
+            return shotsBeforePutting <= hole.par - 1
+
+        }
+        .count
+
+    }
+
+
+
+    var girText: String {
+
+        "\(girCount) / \(holes.count)"
+
+    }
+
+
+
+    var greenReachedText: String {
+
+        "\(greenReachedCount) / \(holes.count)"
+
+    }
+
+    // MARK: Nine Summaries
+
+
+    var frontNineHoles: [HoleDetail] {
+
+        Array(
+            holes.prefix(9)
+        )
+
+    }
+
+
+
+    var backNineHoles: [HoleDetail] {
+
+        Array(
+            holes.dropFirst(9)
+        )
+
+    }
+
+
+
+    var frontNineScore: Int {
+
+        frontNineHoles.reduce(0) { total, hole in
+
+            total + hole.score
+
+        }
+
+    }
+
+
+
+    var backNineScore: Int {
+
+        backNineHoles.reduce(0) { total, hole in
+
+            total + hole.score
+
+        }
+
+    }
+
+
+
+    var frontNinePutts: Int {
+
+        frontNineHoles.reduce(0) { total, hole in
+
+            total + hole.putts
+
+        }
+
+    }
+
+
+
+    var backNinePutts: Int {
+
+        backNineHoles.reduce(0) { total, hole in
+
+            total + hole.putts
+
+        }
+
+    }
+
+
+
+    var frontNineScoreText: String {
+
+        "\(frontNineScore)"
+
+    }
+
+
+
+    var backNineScoreText: String {
+
+        "\(backNineScore)"
+
+    }
+
+
+
+    var frontNinePuttsText: String {
+
+        "\(frontNinePutts)"
+
+    }
+
+
+
+    var backNinePuttsText: String {
+
+        "\(backNinePutts)"
+
+    }
+
+
+
+    var dateText: String {
+
+        let formatter = DateFormatter()
+
+        formatter.dateStyle = .long
+
+        return formatter.string(
+            from: date
+        )
+
+    }
+
+}
+
+
+
+// MARK: - Hole Helpers
+
+extension HoleDetail {
+
+
+    var scoreText: String {
+
+        "\(score)"
+
+    }
+
+
+    var puttsText: String {
+
+        "\(putts)"
+
+    }
+
+}

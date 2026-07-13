@@ -1,0 +1,134 @@
+import SwiftUI
+
+
+struct SidebarView: View {
+
+
+    @Binding
+    var selection: NavigationItem?
+
+
+
+    @EnvironmentObject
+    private var appModel: AppModel
+
+
+
+    var body: some View {
+
+
+        VStack {
+
+
+            List(
+                selection: $selection
+            ) {
+
+
+                Label(
+                    "Home",
+                    systemImage: "house"
+                )
+                .tag(
+                    NavigationItem.home
+                )
+
+
+
+                Label(
+                    "Rounds",
+                    systemImage: "flag"
+                )
+                .tag(
+                    NavigationItem.rounds
+                )
+
+
+
+                Label(
+                    "Clubs",
+                    systemImage: "figure.golf"
+                )
+                .tag(
+                    NavigationItem.clubs
+                )
+
+
+
+                Label(
+                    "Performance",
+                    systemImage: "chart.line.uptrend.xyaxis"
+                )
+                .tag(
+                    NavigationItem.performance
+                )
+
+
+
+                Label(
+                    "Insights",
+                    systemImage: "brain.head.profile"
+                )
+                .tag(
+                    NavigationItem.insights
+                )
+
+
+            }
+            .listStyle(
+                .sidebar
+            )
+
+
+
+            Divider()
+
+
+
+            Button {
+
+
+                appModel.sync()
+
+
+            } label: {
+
+
+                Label(
+                    "Sync Golf4Watch",
+                    systemImage: "arrow.clockwise"
+                )
+
+
+            }
+            .buttonStyle(
+                .bordered
+            )
+            .padding()
+
+        }
+
+    }
+
+}
+
+
+
+struct SidebarView_Previews: PreviewProvider {
+
+
+    static var previews: some View {
+
+
+        SidebarView(
+            selection: .constant(
+                .home
+            )
+        )
+        .environmentObject(
+            AppModel()
+        )
+
+    }
+
+}
