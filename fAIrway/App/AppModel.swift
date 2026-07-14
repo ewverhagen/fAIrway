@@ -138,36 +138,34 @@ final class AppModel: ObservableObject {
 
         isLoading = true
 
+        await withTaskGroup(of: Void.self) { group in
 
-        async let dashboardLoad = loadDashboard()
+            group.addTask {
+                await self.loadDashboard()
+            }
 
-        async let roundsLoad = loadRounds()
+            group.addTask {
+                await self.loadRounds()
+            }
 
-        async let clubsLoad = loadClubs()
+            group.addTask {
+                await self.loadClubs()
+            }
 
-        async let performanceLoad = loadPerformance()
+            group.addTask {
+                await self.loadPerformance()
+            }
 
-        async let insightsLoad = loadInsights()
+            group.addTask {
+                await self.loadInsights()
+            }
 
-
-        _ = await (
-
-            dashboardLoad,
-
-            roundsLoad,
-
-            clubsLoad,
-
-            performanceLoad,
-
-            insightsLoad
-
-        )
-
+        }
 
         isLoading = false
 
     }
+    
     // MARK: - Club Detail
 
     func clubDetail(

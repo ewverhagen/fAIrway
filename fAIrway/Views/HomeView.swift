@@ -206,7 +206,7 @@ struct HomeView: View {
                     // MARK: Current Form
 
                     InfoCard(
-                        title: "Current Form"
+                        title: "Overall"
                     ) {
 
                         VStack(
