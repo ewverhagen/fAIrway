@@ -1,30 +1,26 @@
 import SwiftUI
 
-
 struct ComparisonRow: View {
-
 
     let title: String
 
-    let season: String
+    let lifetime: String
 
-    let last: String
+    let last10: String
 
+    let last5: String
 
+    let lastRound: String
 
     var body: some View {
-
 
         HStack(
             alignment: .top
         ) {
 
-
             Text(title)
                 .font(
-                    .system(
-                        size: 14
-                    )
+                    .system(size: 14)
                 )
                 .foregroundColor(
                     Design.Color.secondaryText
@@ -38,37 +34,58 @@ struct ComparisonRow: View {
                     vertical: true
                 )
 
-
             Spacer()
 
-
-            Text(season)
+            Text(lifetime)
                 .font(
                     .system(
                         size: 15,
                         weight: .semibold
                     )
                 )
-                .foregroundColor(
-                    .primary
-                )
+                .foregroundColor(.primary)
                 .monospacedDigit()
                 .frame(
                     width: 90,
                     alignment: .trailing
                 )
 
-
-            Text(last)
+            Text(last10)
                 .font(
                     .system(
                         size: 15,
                         weight: .semibold
                     )
                 )
-                .foregroundColor(
-                    .primary
+                .foregroundColor(.primary)
+                .monospacedDigit()
+                .frame(
+                    width: 90,
+                    alignment: .trailing
                 )
+
+            Text(last5)
+                .font(
+                    .system(
+                        size: 15,
+                        weight: .semibold
+                    )
+                )
+                .foregroundColor(.primary)
+                .monospacedDigit()
+                .frame(
+                    width: 90,
+                    alignment: .trailing
+                )
+
+            Text(lastRound)
+                .font(
+                    .system(
+                        size: 15,
+                        weight: .semibold
+                    )
+                )
+                .foregroundColor(.primary)
                 .monospacedDigit()
                 .frame(
                     width: 90,
@@ -85,21 +102,21 @@ struct ComparisonRow: View {
 
 }
 
-
-
 struct ComparisonRow_Previews: PreviewProvider {
-
 
     static var previews: some View {
 
-
         ComparisonRow(
 
-            title: "Driver Distance",
+            title: "Driver",
 
-            season: "213.3 m",
+            lifetime: "212.8 m",
 
-            last: "212.1 m"
+            last10: "213.8 m",
+
+            last5: "210.9 m",
+
+            lastRound: "212.1 m"
 
         )
         .padding()

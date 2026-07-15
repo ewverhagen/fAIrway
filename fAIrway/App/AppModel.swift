@@ -1,16 +1,12 @@
 import Foundation
 import Combine
 
-
 @MainActor
 final class AppModel: ObservableObject {
-
 
     // MARK: - Services
 
     private let dataService: DataService
-
-
 
     // MARK: - Published State
 
@@ -21,10 +17,12 @@ final class AppModel: ObservableObject {
     @Published private(set) var clubs: [ClubSummary]
 
     @Published private(set) var performance: PerformanceData
+    
+    @Published private(set) var settings: AppSettings
+
+    @Published private(set) var performanceIndex: PerformanceIndex
 
     @Published private(set) var insights: InsightsData
-
-
 
     // MARK: - Status
 
@@ -34,8 +32,6 @@ final class AppModel: ObservableObject {
 
     @Published var isLoading = true
 
-
-
     // MARK: - Initialization
 
     init(
@@ -43,7 +39,6 @@ final class AppModel: ObservableObject {
     ) {
 
         self.dataService = dataService
-
 
         //
         // Empty models.
@@ -66,61 +61,116 @@ final class AppModel: ObservableObject {
 
         )
 
-
         rounds = []
 
         clubs = []
 
-
         performance = PerformanceData(
 
-            averageScore: 0,
+            // MARK: - Scoring
 
+            averageScore: 0,
             averageVsPar: 0,
 
             par3Average: 0,
-
             par4Average: 0,
-
             par5Average: 0,
 
+            // MARK: - Lifetime
+
             gir: 0,
-
             greenReached: 0,
-
             driverDistance: 0,
-
             puttsPerHole: 0,
 
+            // MARK: - Last Round
+
             lastRoundGir: 0,
-
             lastRoundGreenReached: 0,
-
             lastRoundDriverDistance: 0,
-
             lastRoundPutts: 0,
 
+            // MARK: - Last 5
+
             recentScore: 0,
-
             recentGir: 0,
-
+            recentGreenReached: 0,
+            recentDriverDistance: 0,
             recentPuttsPerHole: 0,
 
+            // MARK: - Last 10
+
+            tenRoundScore: 0,
+            tenRoundGir: 0,
+            tenRoundGreenReached: 0,
+            tenRoundDriverDistance: 0,
+            tenRoundPuttsPerHole: 0,
+
+            // MARK: - Trends
+
             scoreTrend: 0,
-
             girTrend: 0,
-
             greenReachedTrend: 0,
-
             driverTrend: 0,
-
             puttsPerHoleTrend: 0
 
         )
 
+        performanceIndex = PerformanceIndex(
+
+            lastRound: PerformanceIndexRow(
+
+                teeGame: 0,
+
+                approach: 0,
+
+                putting: 0
+
+            ),
+
+            recent: PerformanceIndexRow(
+
+                teeGame: 0,
+
+                approach: 0,
+
+                putting: 0
+
+            ),
+
+            overall: PerformanceIndexRow(
+
+                teeGame: 0,
+
+                approach: 0,
+
+                putting: 0
+
+            )
+
+        )
+        
+        settings = AppSettings(
+
+            profile: "16-20",
+
+            recentRounds: 5,
+
+            driverFilter: 190,
+
+            minimumClubSamples: 30,
+
+            strokesGainedBucket: 20,
+
+            driverDistance: "auto",
+
+            gir: "auto",
+
+            putts: "auto"
+
+        )
 
         insights = .empty
-
 
         Task {
 
@@ -129,8 +179,6 @@ final class AppModel: ObservableObject {
         }
 
     }
-
-
 
     // MARK: - Refresh
 
@@ -157,7 +205,17 @@ final class AppModel: ObservableObject {
             }
 
             group.addTask {
+                await self.loadPerformanceIndex()
+            }
+
+            group.addTask {
                 await self.loadInsights()
+            }
+            
+            group.addTask {
+
+                await self.loadSettings()
+
             }
 
         }
@@ -165,7 +223,8 @@ final class AppModel: ObservableObject {
         isLoading = false
 
     }
-    
+
+
     // MARK: - Club Detail
 
     func clubDetail(
@@ -177,8 +236,6 @@ final class AppModel: ObservableObject {
         )
 
     }
-
-
 
     // MARK: - Round Detail
 
@@ -192,8 +249,6 @@ final class AppModel: ObservableObject {
 
     }
 
-
-
     // MARK: - Performance
 
     func performanceData() -> PerformanceData {
@@ -202,7 +257,11 @@ final class AppModel: ObservableObject {
 
     }
 
+    func performanceIndexData() -> PerformanceIndex {
 
+        performanceIndex
+
+    }
 
     // MARK: - Loaders
 
@@ -214,12 +273,9 @@ final class AppModel: ObservableObject {
 
         }.value
 
-
         dashboard = value
 
     }
-
-
 
     private func loadRounds() async {
 
@@ -229,12 +285,9 @@ final class AppModel: ObservableObject {
 
         }.value
 
-
         rounds = value
 
     }
-
-
 
     private func loadClubs() async {
 
@@ -244,12 +297,9 @@ final class AppModel: ObservableObject {
 
         }.value
 
-
         clubs = value
 
     }
-
-
 
     private func loadPerformance() async {
 
@@ -259,10 +309,23 @@ final class AppModel: ObservableObject {
 
         }.value
 
-
         performance = value
 
     }
+
+    private func loadPerformanceIndex() async {
+
+        let value = await Task.detached {
+
+            self.dataService.getPerformanceIndex()
+
+        }.value
+
+        performanceIndex = value
+
+    }
+    
+
     private func loadInsights() async {
 
         let value = await Task.detached {
@@ -271,10 +334,22 @@ final class AppModel: ObservableObject {
 
         }.value
 
-
         insights = value
 
     }
+    
+    private func loadSettings() async {
+        
+        let value = await Task.detached {
+
+            self.dataService.getSettings()
+
+        }.value
+
+        settings = value
+
+    }
+    
 
 
     // MARK: - Sync
@@ -287,9 +362,7 @@ final class AppModel: ObservableObject {
 
         }
 
-
         isSyncing = true
-
 
         Task {
 
@@ -299,12 +372,9 @@ final class AppModel: ObservableObject {
 
             }.value
 
-
             await refresh()
 
-
             isSyncing = false
-
 
             syncMessage =
                 "Golf4Watch sync completed successfully."
@@ -312,6 +382,5 @@ final class AppModel: ObservableObject {
         }
 
     }
-
 
 }

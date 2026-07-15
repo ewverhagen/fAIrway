@@ -89,22 +89,22 @@ final class PythonDataService: DataService {
     }
     
     // MARK: - Rounds
-    
+
     func getRounds() -> [RoundSummary] {
-        
+
         do {
-            
+
             let data = try engine.execute(
                 command: "rounds"
             )
-            
+
             let response = try JSONDecoder().decode(
                 RoundsResponse.self,
                 from: data
             )
-            
+
             let formatter = DateFormatter()
-            
+
             formatter.dateFormat = "yyyy-MM-dd'T'HH:mm:ss"
             formatter.locale = Locale(
                 identifier: "en_US_POSIX"
@@ -112,49 +112,52 @@ final class PythonDataService: DataService {
             formatter.timeZone = TimeZone(
                 secondsFromGMT: 0
             )
-            
+
             return response.items
-            
+
                 .map { item in
-                    
+
                     RoundSummary(
-                        
+
                         id: item.id,
-                        
+
                         score: item.score,
-                        
+
                         course: item.course,
-                        
+
                         date: formatter.date(
                             from: item.date
                         ) ?? .distantPast,
-                        
+
                         drivingDistance: Int(
                             item.drivingDistance
                         ),
-                        
+
                         puttsPerHole:
-                            item.puttsPerHole ?? []
-                        
+                            item.puttsPerHole ?? [],
+
+                        holesPlayed:
+                            item.holesPlayed
+
                     )
-                    
+
                 }
-            
+
                 .sorted {
-                    
+
                     $0.date > $1.date
-                    
+
                 }
-            
+
         } catch {
-            
+
             print("ROUNDS ERROR")
             print(error)
-            
+
             return []
-            
+
         }
-        
+
     }
     
     // MARK: - Clubs
@@ -415,145 +418,290 @@ final class PythonDataService: DataService {
         
     }
     
-    
     // MARK: - Performance
-    
+
     func getPerformance() -> PerformanceData {
-        
+
         do {
-            
+
             let data = try engine.execute(
                 command: "performance"
             )
-            
+
             let response = try JSONDecoder().decode(
                 PerformanceResponse.self,
                 from: data
             )
-            
+
             return PerformanceData(
-                
+
+                // MARK: - Scoring
+
                 averageScore:
                     response.averageScore,
-                
+
                 averageVsPar:
                     response.averageVsPar,
-                
+
                 par3Average:
                     response.par3Average,
-                
+
                 par4Average:
                     response.par4Average,
-                
+
                 par5Average:
                     response.par5Average,
-                
+
+                // MARK: - Lifetime
+
                 gir:
                     response.gir,
-                
+
                 greenReached:
                     response.greenReached,
-                
+
                 driverDistance:
                     response.driverDistance,
-                
+
                 puttsPerHole:
                     response.puttsPerHole,
-                
+
+                // MARK: - Last Round
+
                 lastRoundGir:
                     response.lastRoundGir,
-                
+
                 lastRoundGreenReached:
                     response.lastRoundGreenReached,
-                
+
                 lastRoundDriverDistance:
                     response.lastRoundDriverDistance,
-                
+
                 lastRoundPutts:
                     response.lastRoundPutts,
-                
+
+                // MARK: - Last 5
+
                 recentScore:
                     response.recentScore,
-                
+
                 recentGir:
                     response.recentGir,
-                
+
+                recentGreenReached:
+                    response.recentGreenReached,
+
+                recentDriverDistance:
+                    response.recentDriverDistance,
+
                 recentPuttsPerHole:
                     response.recentPuttsPerHole,
-                
+
+                // MARK: - Last 10
+
+                tenRoundScore:
+                    response.tenRoundScore,
+
+                tenRoundGir:
+                    response.tenRoundGir,
+
+                tenRoundGreenReached:
+                    response.tenRoundGreenReached,
+
+                tenRoundDriverDistance:
+                    response.tenRoundDriverDistance,
+
+                tenRoundPuttsPerHole:
+                    response.tenRoundPuttsPerHole,
+
+                // MARK: - Trends
+
                 scoreTrend:
                     response.scoreTrend,
-                
+
                 girTrend:
                     response.girTrend,
-                
+
                 greenReachedTrend:
                     response.greenReachedTrend,
-                
+
                 driverTrend:
                     response.driverTrend,
-                
+
                 puttsPerHoleTrend:
                     response.puttsPerHoleTrend
-                
+
             )
-            
+
         } catch {
-            
+
             print("PERFORMANCE ERROR")
             print(error)
-            
+
             return PerformanceData(
-                
+
+                // MARK: - Scoring
+
                 averageScore: 0,
-                
                 averageVsPar: 0,
-                
+
                 par3Average: 0,
-                
                 par4Average: 0,
-                
                 par5Average: 0,
-                
+
+                // MARK: - Lifetime
+
                 gir: 0,
-                
                 greenReached: 0,
-                
                 driverDistance: 0,
-                
                 puttsPerHole: 0,
-                
+
+                // MARK: - Last Round
+
                 lastRoundGir: 0,
-                
                 lastRoundGreenReached: 0,
-                
                 lastRoundDriverDistance: 0,
-                
                 lastRoundPutts: 0,
-                
+
+                // MARK: - Last 5
+
                 recentScore: 0,
-                
                 recentGir: 0,
-                
+                recentGreenReached: 0,
+                recentDriverDistance: 0,
                 recentPuttsPerHole: 0,
-                
+
+                // MARK: - Last 10
+
+                tenRoundScore: 0,
+                tenRoundGir: 0,
+                tenRoundGreenReached: 0,
+                tenRoundDriverDistance: 0,
+                tenRoundPuttsPerHole: 0,
+
+                // MARK: - Trends
+
                 scoreTrend: 0,
-                
                 girTrend: 0,
-                
                 greenReachedTrend: 0,
-                
                 driverTrend: 0,
-                
                 puttsPerHoleTrend: 0
-                
+
             )
-            
+
         }
-        
+
     }
     
+    // MARK: - Settings
+
+    func getSettings() -> AppSettings {
+
+        do {
+
+            let data = try engine.execute(
+                command: "settings"
+            )
+
+            let response = try JSONDecoder().decode(
+                SettingsResponse.self,
+                from: data
+            )
+
+            return AppSettings(
+
+                profile: response.profile,
+
+                recentRounds: response.recentRounds,
+
+                driverFilter: response.driverFilter,
+
+                minimumClubSamples: response.minimumClubSamples,
+
+                strokesGainedBucket: response.strokesGainedBucket,
+
+                driverDistance: response.driverDistance,
+
+                gir: response.gir,
+
+                putts: response.putts
+
+            )
+
+        } catch {
+
+            print("SETTINGS ERROR")
+            print(error)
+
+            return AppSettings(
+
+                profile: "16-20",
+
+                recentRounds: 5,
+
+                driverFilter: 190,
+
+                minimumClubSamples: 30,
+
+                strokesGainedBucket: 20,
+
+                driverDistance: "auto",
+
+                gir: "auto",
+
+                putts: "auto"
+
+            )
+
+        }
+
+    }
     
+    // MARK: - Performance Index
+
+    func getPerformanceIndex() -> PerformanceIndex {
+
+        do {
+
+            let data = try engine.execute(
+                command: "performance-index"
+            )
+
+            return try JSONDecoder().decode(
+                PerformanceIndex.self,
+                from: data
+            )
+
+        } catch {
+
+            print("PERFORMANCE INDEX ERROR")
+            print(error)
+
+            return PerformanceIndex(
+
+                lastRound: PerformanceIndexRow(
+                    teeGame: 0,
+                    approach: 0,
+                    putting: 0
+                ),
+
+                recent: PerformanceIndexRow(
+                    teeGame: 0,
+                    approach: 0,
+                    putting: 0
+                ),
+
+                overall: PerformanceIndexRow(
+                    teeGame: 0,
+                    approach: 0,
+                    putting: 0
+                )
+
+            )
+
+        }
+
+    }
     // MARK: - Sync
     
     func sync() {
@@ -620,7 +768,6 @@ final class PythonDataService: DataService {
             case driverAverage = "driver_average"
             
             case aiInsight = "ai_insight"
-            
         }
         
     }
@@ -644,6 +791,7 @@ final class PythonDataService: DataService {
         
         let drivingDistance: Double
         let puttsPerHole: [Int]?
+        let holesPlayed: Int
         
         enum CodingKeys: String, CodingKey {
             
@@ -654,6 +802,7 @@ final class PythonDataService: DataService {
             
             case drivingDistance = "driving_distance"
             case puttsPerHole = "putts_per_hole"
+            case holesPlayed = "holes_played"
             
         }
         
@@ -836,69 +985,149 @@ final class PythonDataService: DataService {
         
     }
     // MARK: - Performance
-    
+
     private struct PerformanceResponse: Codable {
-        
+
+        // MARK: - Scoring
+
         let averageScore: Double
         let averageVsPar: Double
-        
+
         let par3Average: Double
         let par4Average: Double
         let par5Average: Double
-        
+
+        // MARK: - Lifetime
+
         let gir: Double
         let greenReached: Double
-        
         let driverDistance: Double
         let puttsPerHole: Double
-        
+
+        // MARK: - Last Round
+
         let lastRoundGir: Double
         let lastRoundGreenReached: Double
         let lastRoundDriverDistance: Double
         let lastRoundPutts: Double
-        
+
+        // MARK: - Last 5
+
         let recentScore: Double
         let recentGir: Double
+        let recentGreenReached: Double
+        let recentDriverDistance: Double
         let recentPuttsPerHole: Double
-        
+
+        // MARK: - Last 10
+
+        let tenRoundScore: Double
+        let tenRoundGir: Double
+        let tenRoundGreenReached: Double
+        let tenRoundDriverDistance: Double
+        let tenRoundPuttsPerHole: Double
+
+        // MARK: - Trends
+
         let scoreTrend: Double
         let girTrend: Double
         let greenReachedTrend: Double
         let driverTrend: Double
         let puttsPerHoleTrend: Double
-        
+
         enum CodingKeys: String, CodingKey {
-            
+
+            // MARK: - Scoring
+
             case averageScore = "average_score"
             case averageVsPar = "average_vs_par"
-            
+
             case par3Average = "par3_average"
             case par4Average = "par4_average"
             case par5Average = "par5_average"
-            
+
+            // MARK: - Lifetime
+
             case gir
-            
             case greenReached = "green_reached"
-            
             case driverDistance = "driver_distance"
             case puttsPerHole = "putts_per_hole"
-            
+
+            // MARK: - Last Round
+
             case lastRoundGir = "last_round_gir"
             case lastRoundGreenReached = "last_round_green_reached"
             case lastRoundDriverDistance = "last_round_driver_distance"
             case lastRoundPutts = "last_round_putts"
-            
+
+            // MARK: - Last 5
+
             case recentScore = "recent_score"
             case recentGir = "recent_gir"
+            case recentGreenReached = "recent_green_reached"
+            case recentDriverDistance = "recent_driver_distance"
             case recentPuttsPerHole = "recent_putts_per_hole"
-            
+
+            // MARK: - Last 10
+
+            case tenRoundScore = "ten_round_score"
+            case tenRoundGir = "ten_round_gir"
+            case tenRoundGreenReached = "ten_round_green_reached"
+            case tenRoundDriverDistance = "ten_round_driver_distance"
+            case tenRoundPuttsPerHole = "ten_round_putts_per_hole"
+
+            // MARK: - Trends
+
             case scoreTrend = "score_trend"
             case girTrend = "gir_trend"
             case greenReachedTrend = "green_reached_trend"
             case driverTrend = "driver_trend"
             case puttsPerHoleTrend = "putts_per_hole_trend"
-            
+
         }
-        
+
     }
+    // MARK: - Settings
+
+    private struct SettingsResponse: Codable {
+
+        let profile: String
+
+        let recentRounds: Int
+
+        let driverFilter: Int
+
+        let minimumClubSamples: Int
+
+        let strokesGainedBucket: Int
+
+        let driverDistance: String
+
+        let gir: String
+
+        let putts: String
+
+        enum CodingKeys: String, CodingKey {
+
+            case profile
+
+            case recentRounds = "recent_rounds"
+
+            case driverFilter = "driver_filter"
+
+            case minimumClubSamples = "minimum_club_samples"
+
+            case strokesGainedBucket = "strokes_gained_bucket"
+
+            case driverDistance = "driver_distance"
+
+            case gir
+
+            case putts
+
+        }
+
+    }
+    
 }
+

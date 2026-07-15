@@ -1,29 +1,20 @@
 import SwiftUI
 
-
 struct SidebarView: View {
-
 
     @Binding
     var selection: NavigationItem?
 
-
-
     @EnvironmentObject
     private var appModel: AppModel
 
-
-
     var body: some View {
 
-
         VStack {
-
 
             List(
                 selection: $selection
             ) {
-
 
                 Label(
                     "Home",
@@ -33,8 +24,6 @@ struct SidebarView: View {
                     NavigationItem.home
                 )
 
-
-
                 Label(
                     "Rounds",
                     systemImage: "flag"
@@ -42,8 +31,6 @@ struct SidebarView: View {
                 .tag(
                     NavigationItem.rounds
                 )
-
-
 
                 Label(
                     "Clubs",
@@ -53,8 +40,6 @@ struct SidebarView: View {
                     NavigationItem.clubs
                 )
 
-
-
                 Label(
                     "Performance",
                     systemImage: "chart.line.uptrend.xyaxis"
@@ -62,8 +47,6 @@ struct SidebarView: View {
                 .tag(
                     NavigationItem.performance
                 )
-
-
 
                 Label(
                     "Insights",
@@ -73,32 +56,31 @@ struct SidebarView: View {
                     NavigationItem.insights
                 )
 
+                Label(
+                    "Settings",
+                    systemImage: "gearshape"
+                )
+                .tag(
+                    NavigationItem.settings
+                )
 
             }
             .listStyle(
                 .sidebar
             )
 
-
-
             Divider()
-
-
 
             Button {
 
-
                 appModel.sync()
 
-
             } label: {
-
 
                 Label(
                     "Sync Golf4Watch",
                     systemImage: "arrow.clockwise"
                 )
-
 
             }
             .buttonStyle(
@@ -112,13 +94,9 @@ struct SidebarView: View {
 
 }
 
-
-
 struct SidebarView_Previews: PreviewProvider {
 
-
     static var previews: some View {
-
 
         SidebarView(
             selection: .constant(

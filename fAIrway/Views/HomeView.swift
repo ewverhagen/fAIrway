@@ -1,51 +1,64 @@
 import SwiftUI
 
 struct HomeView: View {
-
+    
     @EnvironmentObject
     private var appModel: AppModel
-
+    
     private let columns: [GridItem] = [
-
+        
         GridItem(
             .flexible(),
             spacing: 24
         ),
-
+        
         GridItem(
             .flexible(),
             spacing: 24
         )
-
+        
     ]
-
-
+    
+    
     var body: some View {
 
         ScrollView {
 
             VStack(
+
                 alignment: .leading,
-                spacing: 32
+
+                spacing: 36
+
             ) {
 
                 // MARK: - Header
 
                 HStack(
+
                     alignment: .top
+
                 ) {
 
                     VStack(
+
                         alignment: .leading,
+
                         spacing: 8
+
                     ) {
 
                         Text("fAIrway")
                             .font(
+
                                 .system(
+
                                     size: 42,
+
                                     weight: .bold
+
                                 )
+
                             )
 
                         Text(
@@ -57,7 +70,9 @@ struct HomeView: View {
                         )
 
                         Text(
+
                             "Handicap \(appModel.dashboard.handicapText) • \(appModel.dashboard.roundsPlayedText) Rounds"
+
                         )
                         .font(.headline)
                         .foregroundColor(
@@ -69,13 +84,19 @@ struct HomeView: View {
                     Spacer()
 
                     VStack(
+
                         alignment: .trailing,
+
                         spacing: 6
+
                     ) {
 
                         Text(
+
                             Date(),
+
                             style: .date
+
                         )
                         .font(.headline)
 
@@ -90,221 +111,70 @@ struct HomeView: View {
 
                 }
 
-
                 // MARK: - Dashboard
 
-                LazyVGrid(
+                VStack(
 
-                    columns: columns,
-
-                    alignment: .leading,
-
-                    spacing: 24
+                    spacing: 36
 
                 ) {
 
-                    // MARK: Last Round
+                    // Top Row
 
-                    InfoCard(
-                        title: "Last Round"
+                    HStack(
+
+                        alignment: .top,
+
+                        spacing: 32
+
                     ) {
 
-                        VStack(
-                            alignment: .leading,
-                            spacing: 18
-                        ) {
-
-                            Text(
-                                appModel.dashboard.lastRoundScoreText
-                            )
-                            .font(
-                                .system(
-                                    size: 72,
-                                    weight: .bold
-                                )
+                        scoreCard()
+                            .frame(
+                                maxWidth: .infinity
                             )
 
-                            VStack(
-                                alignment: .leading,
-                                spacing: 6
-                            ) {
-
-                                Text(
-                                    appModel.dashboard.lastCourse
-                                )
-                                .font(
-                                    .title3.weight(.semibold)
-                                )
-
-                                Text(
-                                    appModel.dashboard.lastUpdatedText
-                                )
-                                .foregroundColor(
-                                    Design.Color.secondaryText
-                                )
-
-                            }
-
-                        }
+                        lastRoundCard()
+                            .frame(
+                                maxWidth: .infinity
+                            )
 
                     }
 
+                    // Centre
 
+                    HStack {
 
-                    // MARK: - Focus Points
+                        Spacer()
 
-                    InfoCard(
-                        title: "Focus Points"
-                    ) {
-
-                        VStack(
-                            alignment: .leading,
-                            spacing: 16
-                        ) {
-
-                            focusRow(
-
-                                title: "Tee Game",
-
-                                status: appModel.insights.teeGame.status
-
+                        performanceIndexCard()
+                            .frame(
+                                width: 620
                             )
 
-                            focusRow(
-
-                                title: "Putting",
-
-                                status: appModel.insights.putting.status
-
-                            )
-
-                            focusRow(
-
-                                title: "Approach",
-
-                                status: appModel.insights.approach.status
-
-                            )
-
-                            Divider()
-
-                            Label(
-
-                                "View detailed coaching in Insights",
-
-                                systemImage: "arrow.right.circle"
-
-                            )
-                            .foregroundColor(
-                                Design.Color.secondaryText
-                            )
-
-                        }
-
-                    }
-                    
-                    // MARK: Current Form
-
-                    InfoCard(
-                        title: "Overall"
-                    ) {
-
-                        VStack(
-                            spacing: 0
-                        ) {
-
-                            MetricRow(
-                                title: "Average Score",
-                                value: String(
-                                    format: "%.1f",
-                                    appModel.performance.averageScore
-                                )
-                            )
-
-                            Divider()
-
-                            MetricRow(
-                                title: "Driver",
-                                value: "\(Int(appModel.performance.driverDistance)) m"
-                            )
-
-                            Divider()
-
-                            MetricRow(
-                                title: "GIR",
-                                value: String(
-                                    format: "%.1f%%",
-                                    appModel.performance.gir
-                                )
-                            )
-
-                            Divider()
-
-                            MetricRow(
-                                title: "Putts",
-                                value: String(
-                                    format: "%.1f",
-                                    appModel.performance.puttsPerHole
-                                )
-                            )
-
-                        }
+                        Spacer()
 
                     }
 
+                    // Bottom Row
 
+                    HStack(
 
-                    // MARK: Trends
+                        alignment: .top,
 
-                    InfoCard(
-                        title: "Performance Trends"
+                        spacing: 32
+
                     ) {
 
-                        VStack(
-                            spacing: 0
-                        ) {
-
-                            MetricRow(
-                                title: "Score",
-                                value: trendText(
-                                    value: appModel.performance.scoreTrend,
-                                    suffix: ""
-                                ),
-                                valueColor: trendColor(
-                                    value: appModel.performance.scoreTrend,
-                                    higherIsBetter: false
-                                )
+                        trendsCard()
+                            .frame(
+                                maxWidth: .infinity
                             )
 
-                            Divider()
-
-                            MetricRow(
-                                title: "GIR",
-                                value: trendText(
-                                    value: appModel.performance.girTrend,
-                                    suffix: "%"
-                                ),
-                                valueColor: trendColor(
-                                    value: appModel.performance.girTrend,
-                                    higherIsBetter: true
-                                )
+                        focusPointsCard()
+                            .frame(
+                                maxWidth: .infinity
                             )
-
-                            Divider()
-
-                            MetricRow(
-                                title: "Putts",
-                                value: trendText(
-                                    value: appModel.performance.puttsPerHoleTrend,
-                                    suffix: ""
-                                ),
-                                valueColor: trendColor(
-                                    value: appModel.performance.puttsPerHoleTrend,
-                                    higherIsBetter: false
-                                )
-                            )
-
-                        }
 
                     }
 
@@ -313,19 +183,423 @@ struct HomeView: View {
             }
             .padding(40)
             .frame(
+
                 maxWidth: 1200,
+
                 alignment: .topLeading
+
             )
 
         }
         .background(
+
             Color(
                 nsColor: .windowBackgroundColor
             )
+
+        )
+
+    }
+  
+    // MARK: - Cards
+
+    @ViewBuilder
+    private func scoreCard() -> some View {
+
+        InfoCard(
+            title: "Last Round Details"
+        ) {
+
+            VStack(
+                spacing: 0
+            ) {
+
+                MetricRow(
+                    title: "Driver",
+                    value: "\(Int(appModel.performance.lastRoundDriverDistance)) m"
+                )
+
+                Divider()
+
+                MetricRow(
+                    title: "GIR",
+                    value: String(
+                        format: "%.1f%%",
+                        appModel.performance.lastRoundGir
+                    )
+                )
+
+                Divider()
+
+                MetricRow(
+                    title: "Greens Reached",
+                    value: String(
+                        format: "%.1f%%",
+                        appModel.performance.lastRoundGreenReached
+                    )
+                )
+
+                Divider()
+
+                MetricRow(
+                    title: "Putts / hole",
+                    value: String(
+                        format: "%.2f",
+                        appModel.performance.lastRoundPutts
+                    )
+                )
+
+            }
+
+        }
+
+    }
+
+
+
+    @ViewBuilder
+    private func lastRoundCard() -> some View {
+
+        InfoCard(
+            title: "Last Round"
+        ) {
+
+            VStack(
+
+                alignment: .leading,
+
+                spacing: 18
+
+            ) {
+
+                Text(
+                    appModel.dashboard.lastRoundScoreText
+                )
+                .font(
+
+                    .system(
+
+                        size: 72,
+
+                        weight: .bold
+
+                    )
+
+                )
+
+                VStack(
+
+                    alignment: .leading,
+
+                    spacing: 6
+
+                ) {
+
+                    Text(
+                        appModel.dashboard.lastCourse
+                    )
+                    .font(
+                        .title3.weight(.semibold)
+                    )
+
+                    Text(
+                        appModel.dashboard.lastUpdatedText
+                    )
+                    .foregroundColor(
+                        Design.Color.secondaryText
+                    )
+
+                }
+
+            }
+
+        }
+
+    }
+
+
+
+    @ViewBuilder
+    private func performanceIndexCard() -> some View {
+
+        InfoCard(
+            title: "Strokes Gained / Lost"
+        ) {
+
+            VStack(
+
+                spacing: 18
+
+            ) {
+
+                HStack {
+
+                    Spacer()
+
+                    Text("Last Round")
+                        .font(.headline)
+                        .frame(width: 80)
+
+                    Text("Last 5 Rounds")
+                        .font(.headline)
+                        .frame(width: 80)
+
+                    Text("Last 10 Rounds")
+                        .font(.headline)
+                        .frame(width: 80)
+
+                }
+
+                Divider()
+
+                performanceRow(
+
+                    title: "Tee Game",
+
+                    last: appModel.performanceIndex.lastRound.teeGame,
+
+                    recent: appModel.performanceIndex.recent.teeGame,
+
+                    overall: appModel.performanceIndex.overall.teeGame
+
+                )
+
+                Divider()
+
+                performanceRow(
+
+                    title: "Approach",
+
+                    last: appModel.performanceIndex.lastRound.approach,
+
+                    recent: appModel.performanceIndex.recent.approach,
+
+                    overall: appModel.performanceIndex.overall.approach
+
+                )
+
+                Divider()
+
+                performanceRow(
+
+                    title: "Putting",
+
+                    last: appModel.performanceIndex.lastRound.putting,
+
+                    recent: appModel.performanceIndex.recent.putting,
+
+                    overall: appModel.performanceIndex.overall.putting
+
+                )
+
+            }
+
+        }
+
+    }
+    @ViewBuilder
+    private func trendsCard() -> some View {
+
+        InfoCard(
+            title: "Last 5 Rounds"
+        ) {
+
+            VStack(
+                spacing: 0
+            ) {
+
+                MetricRow(
+                    title: "Score",
+                    value: trendText(
+                        value: appModel.performance.scoreTrend,
+                        suffix: ""
+                    ),
+                    valueColor: trendColor(
+                        value: appModel.performance.scoreTrend,
+                        higherIsBetter: false
+                    )
+                )
+
+                Divider()
+
+                MetricRow(
+                    title: "GIR",
+                    value: trendText(
+                        value: appModel.performance.girTrend,
+                        suffix: "%"
+                    ),
+                    valueColor: trendColor(
+                        value: appModel.performance.girTrend,
+                        higherIsBetter: true
+                    )
+                )
+
+                Divider()
+
+                MetricRow(
+                    title: "Putts",
+                    value: trendText(
+                        value: appModel.performance.puttsPerHoleTrend,
+                        suffix: ""
+                    ),
+                    valueColor: trendColor(
+                        value: appModel.performance.puttsPerHoleTrend,
+                        higherIsBetter: false
+                    )
+                )
+
+            }
+
+        }
+
+    }
+
+
+
+    @ViewBuilder
+    private func focusPointsCard() -> some View {
+
+        InfoCard(
+            title: "Focus Points"
+        ) {
+
+            VStack(
+
+                alignment: .leading,
+
+                spacing: 16
+
+            ) {
+
+                focusRow(
+
+                    title: "Tee Game",
+
+                    status: appModel.insights.teeGame.status
+
+                )
+
+                focusRow(
+
+                    title: "Approach",
+
+                    status: appModel.insights.approach.status
+
+                )
+
+                focusRow(
+
+                    title: "Putting",
+
+                    status: appModel.insights.putting.status
+
+                )
+
+                Divider()
+
+                Label(
+
+                    "View detailed coaching in Insights",
+
+                    systemImage: "arrow.right.circle"
+
+                )
+                .foregroundColor(
+                    Design.Color.secondaryText
+                )
+
+            }
+
+        }
+
+    }
+
+
+
+    @ViewBuilder
+    private func performanceRow(
+
+        title: String,
+
+        last: Double,
+
+        recent: Double,
+
+        overall: Double
+
+    ) -> some View {
+
+        HStack {
+
+            Text(title)
+
+            Spacer()
+
+            Text(
+                performanceValue(last)
+            )
+            .foregroundColor(
+                performanceColor(last)
+            )
+            .monospacedDigit()
+            .frame(width: 80)
+
+            Text(
+                performanceValue(recent)
+            )
+            .foregroundColor(
+                performanceColor(recent)
+            )
+            .monospacedDigit()
+            .frame(width: 80)
+
+            Text(
+                performanceValue(overall)
+            )
+            .foregroundColor(
+                performanceColor(overall)
+            )
+            .monospacedDigit()
+            .frame(width: 80)
+
+        }
+
+    }
+
+
+
+    private func performanceValue(
+        _ value: Double
+    ) -> String {
+
+        String(
+            format: "%+.2f",
+            value
         )
 
     }
 
+
+
+    private func performanceColor(
+        _ value: Double
+    ) -> Color {
+
+        if value > 0 {
+
+            return .green
+
+        }
+
+        if value < 0 {
+
+            return .red
+
+        }
+
+        return .secondary
+
+    }
     // MARK: - Focus Row
 
     private func focusRow(
@@ -379,26 +653,39 @@ struct HomeView: View {
     // MARK: - Helpers
 
     private func trendText(
+
         value: Double,
+
         suffix: String
+
     ) -> String {
 
         let arrow =
+
             value < 0
+
             ? "↓"
+
             : value > 0
+
             ? "↑"
+
             : "→"
 
-        return "\(arrow) \(String(format: "%.1f", abs(value)))\(suffix)"
+        return
+
+            "\(arrow) \(String(format: "%.1f", abs(value)))\(suffix)"
 
     }
 
 
 
     private func trendColor(
+
         value: Double,
+
         higherIsBetter: Bool
+
     ) -> Color {
 
         if value == 0 {
@@ -410,13 +697,17 @@ struct HomeView: View {
         if higherIsBetter {
 
             return value > 0
+
                 ? .green
+
                 : .red
 
         }
 
         return value < 0
+
             ? .green
+
             : .red
 
     }

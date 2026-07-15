@@ -1,114 +1,97 @@
 import SwiftUI
 
-
 struct RoundsView: View {
-
 
     @EnvironmentObject
     private var appModel: AppModel
 
+    private var eighteenHoleRounds: [RoundSummary] {
 
+        appModel.rounds.filter {
+
+            $0.isEighteenHole
+
+        }
+
+    }
+
+    private var nineHoleRounds: [RoundSummary] {
+
+        appModel.rounds.filter {
+
+            $0.isNineHole
+
+        }
+
+    }
 
     var body: some View {
 
-
         NavigationStack {
 
+            VStack(
+                alignment: .leading,
+                spacing: Design.Spacing.large
+            ) {
 
-            ScrollView {
-
+                // MARK: - Header
 
                 VStack(
                     alignment: .leading,
+                    spacing: Design.Spacing.small
+                ) {
+
+                    Text("Rounds")
+                        .font(
+                            Design.Font.pageTitle
+                        )
+                        .bold()
+
+                    Text(
+                        "\(appModel.rounds.count) rounds • " +
+                        "\(eighteenHoleRounds.count) full • " +
+                        "\(nineHoleRounds.count) nine-hole"
+                    )
+                    .font(
+                        Design.Font.caption
+                    )
+                    .foregroundColor(
+                        Design.Color.secondaryText
+                    )
+
+                }
+
+                // MARK: - Columns
+
+                HStack(
+                    alignment: .top,
                     spacing: Design.Spacing.large
                 ) {
 
+                    roundsCard(
 
-                    // MARK: - Header
+                        title: "18 Hole Rounds",
 
-                    VStack(
-                        alignment: .leading,
-                        spacing: Design.Spacing.small
-                    ) {
+                        rounds: eighteenHoleRounds
 
+                    )
 
-                        Text("Rounds")
-                            .font(
-                                Design.Font.pageTitle
-                            )
-                            .bold()
+                    roundsCard(
 
+                        title: "9 Hole Rounds",
 
+                        rounds: nineHoleRounds
 
-                        Text("Your played rounds.")
-                            .font(
-                                Design.Font.caption
-                            )
-                            .foregroundColor(
-                                Design.Color.secondaryText
-                            )
-
-                    }
-
-
-
-                    // MARK: - Round List
-
-                    InfoCard(
-                        title: "History"
-                    ) {
-
-
-                        VStack(
-                            spacing: 0
-                        ) {
-
-
-                            ForEach(
-                                appModel.rounds
-                            ) { round in
-
-
-                                NavigationLink {
-
-
-                                    RoundDetailView(
-                                        round: round
-                                    )
-
-
-                                } label: {
-
-
-                                    RoundRow(
-                                        round: round
-                                    )
-
-                                }
-                                .buttonStyle(
-                                    .plain
-                                )
-
-
-
-                                if round.id != appModel.rounds.last?.id {
-
-                                    Divider()
-
-                                }
-
-                            }
-
-                        }
-
-                    }
+                    )
 
                 }
-                .padding(
-                    Design.Spacing.xLarge
-                )
+
+                Spacer()
 
             }
+            .padding(
+                Design.Spacing.xLarge
+            )
             .navigationTitle(
                 "Rounds"
             )
@@ -117,15 +100,69 @@ struct RoundsView: View {
 
     }
 
+    // MARK: - Round Card
+
+    @ViewBuilder
+    private func roundsCard(
+        title: String,
+        rounds: [RoundSummary]
+    ) -> some View {
+
+        InfoCard(
+            title: "\(title) (\(rounds.count))"
+        ) {
+
+            ScrollView {
+
+                LazyVStack(
+                    spacing: 0
+                ) {
+
+                    ForEach(
+                        rounds
+                    ) { round in
+
+                        NavigationLink {
+
+                            RoundDetailView(
+                                round: round
+                            )
+
+                        } label: {
+
+                            RoundRow(
+                                round: round
+                            )
+
+                        }
+                        .buttonStyle(
+                            .plain
+                        )
+
+                        if round.id != rounds.last?.id {
+
+                            Divider()
+
+                        }
+
+                    }
+
+                }
+
+            }
+            .frame(
+                maxHeight: 700
+            )
+
+        }
+
+    }
+
 }
-
-
 
 struct RoundsView_Previews: PreviewProvider {
 
-
     static var previews: some View {
-
 
         RoundsView()
             .environmentObject(
