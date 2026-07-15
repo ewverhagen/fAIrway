@@ -8,6 +8,9 @@ struct SidebarView: View {
     @EnvironmentObject
     private var appModel: AppModel
 
+    @State
+    private var showLogin = false
+
     var body: some View {
 
         VStack {
@@ -73,7 +76,7 @@ struct SidebarView: View {
 
             Button {
 
-                appModel.sync()
+                showLogin = true
 
             } label: {
 
@@ -87,6 +90,21 @@ struct SidebarView: View {
                 .bordered
             )
             .padding()
+
+        }
+        .sheet(
+            isPresented: $showLogin
+        ) {
+
+            LoginView { email, password, rememberMe in
+
+                appModel.sync(
+                    email: email,
+                    password: password,
+                    rememberMe: rememberMe
+                )
+
+            }
 
         }
 

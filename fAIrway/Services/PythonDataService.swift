@@ -703,37 +703,40 @@ final class PythonDataService: DataService {
 
     }
     // MARK: - Sync
-    
-    func sync() {
-        
+
+    func sync(
+        email: String,
+        password: String
+    ) {
+
         do {
-            
+
             let data = try engine.execute(
-                
+
                 command:
-                    "sync \"erik.wv@icloud.com\" \"4bYSx4Zb6bHjtxk\""
-                
+                    #"sync "\#(email)" "\#(password)""#
+
             )
-            
+
             print(
-                
+
                 String(
-                    
+
                     data: data,
-                    
+
                     encoding: .utf8
-                    
+
                 ) ?? ""
-                
+
             )
-            
+
         } catch {
-            
+
             print("SYNC ERROR")
             print(error)
-            
+
         }
-        
+
     }
     // MARK: - JSON Models
     

@@ -8,6 +8,8 @@
 
 /* Begin PBXBuildFile section */
 		921AEE693006D28C0038BB43 /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 921AEE683006D28C0038BB43 /* Settings.swift */; };
+		921AEE6B3007FAB50038BB43 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 921AEE6A3007FAB50038BB43 /* LoginView.swift */; };
+		921AEE6D3008026F0038BB43 /* KeychainService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 921AEE6C3008026F0038BB43 /* KeychainService.swift */; };
 		922AA12A300248650086E326 /* fAIrwayApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 922AA129300248650086E326 /* fAIrwayApp.swift */; };
 		922AA12C300248650086E326 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 922AA12B300248650086E326 /* ContentView.swift */; };
 		922AA12E300248660086E326 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 922AA12D300248660086E326 /* Assets.xcassets */; };
@@ -15,9 +17,6 @@
 		922AA13C300248670086E326 /* fAIrwayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 922AA13B300248670086E326 /* fAIrwayTests.swift */; };
 		922AA146300248670086E326 /* fAIrwayUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 922AA145300248670086E326 /* fAIrwayUITests.swift */; };
 		922AA148300248670086E326 /* fAIrwayUITestsLaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 922AA147300248670086E326 /* fAIrwayUITestsLaunchTests.swift */; };
-		922AA15B300248E10086E326 /* Home.swift in Sources */ = {isa = PBXBuildFile; fileRef = 922AA15A300248E10086E326 /* Home.swift */; };
-		922AA15E300248F30086E326 /* Rounds.swift in Sources */ = {isa = PBXBuildFile; fileRef = 922AA15D300248F30086E326 /* Rounds.swift */; };
-		922AA160300248FD0086E326 /* Clubs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 922AA15F300248FD0086E326 /* Clubs.swift */; };
 		922AA162300249090086E326 /* PerformanceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 922AA161300249090086E326 /* PerformanceView.swift */; };
 		922AA164300249150086E326 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 922AA163300249150086E326 /* SettingsView.swift */; };
 		922AA166300249640086E326 /* Design.swift in Sources */ = {isa = PBXBuildFile; fileRef = 922AA165300249640086E326 /* Design.swift */; };
@@ -70,6 +69,8 @@
 
 /* Begin PBXFileReference section */
 		921AEE683006D28C0038BB43 /* Settings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Settings.swift; sourceTree = "<group>"; };
+		921AEE6A3007FAB50038BB43 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
+		921AEE6C3008026F0038BB43 /* KeychainService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainService.swift; sourceTree = "<group>"; };
 		922AA126300248650086E326 /* fAIrway.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = fAIrway.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		922AA129300248650086E326 /* fAIrwayApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = fAIrwayApp.swift; sourceTree = "<group>"; };
 		922AA12B300248650086E326 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -81,9 +82,6 @@
 		922AA141300248670086E326 /* fAIrwayUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = fAIrwayUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		922AA145300248670086E326 /* fAIrwayUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = fAIrwayUITests.swift; sourceTree = "<group>"; };
 		922AA147300248670086E326 /* fAIrwayUITestsLaunchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = fAIrwayUITestsLaunchTests.swift; sourceTree = "<group>"; };
-		922AA15A300248E10086E326 /* Home.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Home.swift; sourceTree = "<group>"; };
-		922AA15D300248F30086E326 /* Rounds.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Rounds.swift; sourceTree = "<group>"; };
-		922AA15F300248FD0086E326 /* Clubs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Clubs.swift; sourceTree = "<group>"; };
 		922AA161300249090086E326 /* PerformanceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PerformanceView.swift; sourceTree = "<group>"; };
 		922AA163300249150086E326 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		922AA165300249640086E326 /* Design.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Design.swift; sourceTree = "<group>"; };
@@ -226,6 +224,7 @@
 			children = (
 				922AA17730024B9F0086E326 /* DataService.swift */,
 				922AA19230026C900086E326 /* PythonDataService.swift */,
+				921AEE6C3008026F0038BB43 /* KeychainService.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -246,19 +245,17 @@
 		922AA157300248AE0086E326 /* Views */ = {
 			isa = PBXGroup;
 			children = (
-				922AA15A300248E10086E326 /* Home.swift */,
 				922AA18230024E2E0086E326 /* HomeView.swift */,
-				922AA15D300248F30086E326 /* Rounds.swift */,
 				922AA1863002527C0086E326 /* RoundsView.swift */,
 				922AA188300252FF0086E326 /* RoundDetailView.swift */,
-				922AA15F300248FD0086E326 /* Clubs.swift */,
 				922AA18E300260300086E326 /* ClubsView.swift */,
 				922AA18C30025FE80086E326 /* ClubDetailView.swift */,
-				922AA161300249090086E326 /* PerformanceView.swift */,
-				922AA163300249150086E326 /* SettingsView.swift */,
 				922AA1943002A5E10086E326 /* ClubDetailViewLoader.swift */,
+				922AA161300249090086E326 /* PerformanceView.swift */,
 				925EB8753004C03800B69D96 /* ComparisonHeader.swift */,
 				925EB8773004C54500B69D96 /* InsightsView.swift */,
+				922AA163300249150086E326 /* SettingsView.swift */,
+				921AEE6A3007FAB50038BB43 /* LoginView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -425,16 +422,16 @@
 				922AA19130026C420086E326 /* PythonEngine.swift in Sources */,
 				922AA16C30024A4B0086E326 /* PrimaryButton.swift in Sources */,
 				922AA18F300260300086E326 /* ClubsView.swift in Sources */,
+				921AEE6D3008026F0038BB43 /* KeychainService.swift in Sources */,
 				925EB8783004C54500B69D96 /* InsightsView.swift in Sources */,
 				922AA166300249640086E326 /* Design.swift in Sources */,
 				925EB8763004C03800B69D96 /* ComparisonHeader.swift in Sources */,
+				921AEE6B3007FAB50038BB43 /* LoginView.swift in Sources */,
 				922AA12C300248650086E326 /* ContentView.swift in Sources */,
 				922AA17630024B5E0086E326 /* ClubDetail.swift in Sources */,
 				922AA18330024E2E0086E326 /* HomeView.swift in Sources */,
-				922AA160300248FD0086E326 /* Clubs.swift in Sources */,
 				922AA168300249990086E326 /* InfoCard.swift in Sources */,
 				922AA17430024B3C0086E326 /* ClubSummary.swift in Sources */,
-				922AA15B300248E10086E326 /* Home.swift in Sources */,
 				922AA16A300249F90086E326 /* MetricRow.swift in Sources */,
 				922AA164300249150086E326 /* SettingsView.swift in Sources */,
 				921AEE693006D28C0038BB43 /* Settings.swift in Sources */,
@@ -444,7 +441,6 @@
 				922AA18130024D4C0086E326 /* NavigationItem.swift in Sources */,
 				922AA19330026C900086E326 /* PythonDataService.swift in Sources */,
 				922AA1853002522E0086E326 /* RoundRow.swift in Sources */,
-				922AA15E300248F30086E326 /* Rounds.swift in Sources */,
 				922AA1873002527C0086E326 /* RoundsView.swift in Sources */,
 				922AA16E30024A8B0086E326 /* Dashboard.swift in Sources */,
 				92AE4A793003BF18004172AD /* PerformanceData.swift in Sources */,

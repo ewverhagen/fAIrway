@@ -35,13 +35,16 @@ protocol DataService {
     // MARK: - Insights
 
     func getInsights() -> InsightsData
-    
+
     // MARK: - Settings
 
     func getSettings() -> AppSettings
 
     // MARK: - Sync
 
-    func sync()
+    func sync(
+        email: String,
+        password: String
+    )
 
 }
