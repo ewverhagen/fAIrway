@@ -48,6 +48,7 @@
 		925EB87A3004F76700B69D96 /* InsightsData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 925EB8793004F76700B69D96 /* InsightsData.swift */; };
 		92AE4A793003BF18004172AD /* PerformanceData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92AE4A783003BF18004172AD /* PerformanceData.swift */; };
 		92AE4A7B300433F9004172AD /* ComparisonRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92AE4A7A300433F9004172AD /* ComparisonRow.swift */; };
+		92D41E723009470400E64655 /* FairWayStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92D41E713009470400E64655 /* FairWayStorage.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -113,6 +114,7 @@
 		925EB8793004F76700B69D96 /* InsightsData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsightsData.swift; sourceTree = "<group>"; };
 		92AE4A783003BF18004172AD /* PerformanceData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PerformanceData.swift; sourceTree = "<group>"; };
 		92AE4A7A300433F9004172AD /* ComparisonRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComparisonRow.swift; sourceTree = "<group>"; };
+		92D41E713009470400E64655 /* FairWayStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FairWayStorage.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -238,6 +240,7 @@
 				922AA1843002522E0086E326 /* RoundRow.swift */,
 				922AA18A30025FA70086E326 /* ClubRow.swift */,
 				92AE4A7A300433F9004172AD /* ComparisonRow.swift */,
+				92D41E713009470400E64655 /* FairWayStorage.swift */,
 			);
 			path = Components;
 			sourceTree = "<group>";
@@ -431,6 +434,7 @@
 				922AA17630024B5E0086E326 /* ClubDetail.swift in Sources */,
 				922AA18330024E2E0086E326 /* HomeView.swift in Sources */,
 				922AA168300249990086E326 /* InfoCard.swift in Sources */,
+				92D41E723009470400E64655 /* FairWayStorage.swift in Sources */,
 				922AA17430024B3C0086E326 /* ClubSummary.swift in Sources */,
 				922AA16A300249F90086E326 /* MetricRow.swift in Sources */,
 				922AA164300249150086E326 /* SettingsView.swift in Sources */,
