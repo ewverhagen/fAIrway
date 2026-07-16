@@ -12,15 +12,24 @@ struct RoundDetail {
     let course: String
     let date: Date
 
-    let holes: [HoleDetail]
+    var holes: [HoleDetail]
 
-    let shots: [ShotDetail]
+    var shots: [ShotDetail]
 
 }
 
 
 
 // MARK: - Hole Detail
+
+enum FairwayHit: String, Codable {
+
+    case none
+    case left
+    case center
+    case right
+
+}
 
 struct HoleDetail: Identifiable {
 
@@ -30,6 +39,14 @@ struct HoleDetail: Identifiable {
     let par: Int
     let score: Int
     let putts: Int
+
+    var fairway: FairwayHit = .none
+
+    var tracksFairway: Bool {
+
+        par == 4 || par == 5
+
+    }
 
 }
 
@@ -251,6 +268,43 @@ extension RoundDetail {
         )
 
     }
+    // MARK: - Fairways
+
+    var frontNineFairwaysText: String {
+
+        let holes = frontNineHoles.filter {
+
+            $0.tracksFairway
+
+        }
+
+        let hits = holes.filter {
+
+            $0.fairway != .none
+
+        }.count
+
+        return "\(hits)/\(holes.count)"
+
+    }
+
+    var backNineFairwaysText: String {
+
+        let holes = backNineHoles.filter {
+
+            $0.tracksFairway
+
+        }
+
+        let hits = holes.filter {
+
+            $0.fairway != .none
+
+        }.count
+
+        return "\(hits)/\(holes.count)"
+
+    }
 
 }
 
@@ -275,3 +329,4 @@ extension HoleDetail {
     }
 
 }
+

@@ -343,18 +343,18 @@ final class PythonDataService: DataService {
                 holes: response.holes.map {
                     
                     HoleDetail(
-                        
-                        hole:
-                            $0.hole,
-                        
-                        par:
-                            $0.par,
-                        
-                        score:
-                            $0.score,
-                        
-                        putts:
-                            $0.putts
+
+                        hole: $0.hole,
+
+                        par: $0.par,
+
+                        score: $0.score,
+
+                        putts: $0.putts,
+
+                        fairway: .none
+
+                
                         
                     )
                     

@@ -2,7 +2,60 @@ import SwiftUI
 
 
 struct RoundDetailView: View {
+    
+    struct FairwaySelector: View {
 
+        @Binding var selection: FairwayHit
+
+        var body: some View {
+
+            HStack(spacing: 10) {
+
+                arrow(
+                    systemName: "arrow.up.left",
+                    value: .left
+                )
+
+                arrow(
+                    systemName: "arrow.up",
+                    value: .center
+                )
+
+                arrow(
+                    systemName: "arrow.up.right",
+                    value: .right
+                )
+
+            }
+
+        }
+
+        @ViewBuilder
+        private func arrow(
+            systemName: String,
+            value: FairwayHit
+        ) -> some View {
+
+            Image(systemName: systemName)
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundColor(
+                    selection == value
+                    ? .green
+                    : .secondary
+                )
+                .contentShape(Rectangle())
+                .onTapGesture {
+
+                    selection =
+                        selection == value
+                        ? .none
+                        : value
+
+                }
+
+        }
+
+    }
 
     let round: RoundSummary
 
@@ -151,22 +204,18 @@ struct RoundDetailView: View {
                         title: "Nine Breakdown"
                     ) {
 
-
                         VStack(
                             spacing: 12
                         ) {
-
 
                             HStack {
 
                                 Spacer()
 
-
                                 Text("Front 9")
                                     .frame(
                                         width: 70
                                     )
-
 
                                 Text("Back 9")
                                     .frame(
@@ -179,19 +228,13 @@ struct RoundDetailView: View {
                                 Design.Color.secondaryText
                             )
 
-
-
                             Divider()
-
-
 
                             HStack {
 
                                 Text("Score")
 
-
                                 Spacer()
-
 
                                 Text(
                                     detail?.frontNineScoreText ?? "-"
@@ -199,7 +242,6 @@ struct RoundDetailView: View {
                                 .frame(
                                     width: 70
                                 )
-
 
                                 Text(
                                     detail?.backNineScoreText ?? "-"
@@ -210,19 +252,13 @@ struct RoundDetailView: View {
 
                             }
 
-
-
                             Divider()
-
-
 
                             HStack {
 
                                 Text("Putts")
 
-
                                 Spacer()
-
 
                                 Text(
                                     detail?.frontNinePuttsText ?? "-"
@@ -231,9 +267,32 @@ struct RoundDetailView: View {
                                     width: 70
                                 )
 
-
                                 Text(
                                     detail?.backNinePuttsText ?? "-"
+                                )
+                                .frame(
+                                    width: 70
+                                )
+
+                            }
+
+                            Divider()
+
+                            HStack {
+
+                                Text("Fairways")
+
+                                Spacer()
+
+                                Text(
+                                    detail?.frontNineFairwaysText ?? "-"
+                                )
+                                .frame(
+                                    width: 70
+                                )
+
+                                Text(
+                                    detail?.backNineFairwaysText ?? "-"
                                 )
                                 .frame(
                                     width: 70
@@ -290,6 +349,12 @@ struct RoundDetailView: View {
                                     alignment: .center
                                 )
 
+                            Text("Fairway Hit")
+                                .frame(
+                                    width: 90
+                                
+                                )
+
                         }
                         .font(.caption)
                         .foregroundColor(
@@ -307,90 +372,122 @@ struct RoundDetailView: View {
                             detail?.holes ?? []
                         ) { hole in
 
-
                             HStack {
 
+                                Text("\(hole.hole)")
+                                    .frame(
+                                        maxWidth: .infinity,
+                                        alignment: .leading
+                                    )
 
-                                Text(
-                                    "\(hole.hole)"
-                                )
-                                .frame(
-                                    maxWidth: .infinity,
-                                    alignment: .leading
-                                )
+                                Text("\(hole.par)")
+                                    .foregroundColor(
+                                        Design.Color.secondaryText
+                                    )
+                                    .frame(
+                                        width: 50,
+                                        alignment: .center
+                                    )
 
+                                Text("\(hole.score)")
+                                    .foregroundColor(
 
-                                Text(
-                                    "\(hole.par)"
-                                )
-                                .foregroundColor(
-                                    Design.Color.secondaryText
-                                )
-                                .frame(
-                                    width: 50,
-                                    alignment: .center
-                                )
+                                        hole.score <= hole.par - 1
+                                        ? .blue
 
+                                        : hole.score == hole.par
+                                            ? .green
 
-                                Text(
-                                    "\(hole.score)"
-                                )
-                                .foregroundColor(
+                                            : hole.score == hole.par + 1
+                                                ? .orange
 
-                                    hole.score <= hole.par - 1
-                                    ? .blue
+                                                : .red
 
-                                    : hole.score == hole.par
+                                    )
+                                    .fontWeight(
+
+                                        hole.score == hole.par
+                                        ? .regular
+                                        : .semibold
+
+                                    )
+                                    .frame(
+                                        width: 60,
+                                        alignment: .center
+                                    )
+
+                                Text("\(hole.putts)")
+                                    .foregroundColor(
+
+                                        hole.putts == 1
                                         ? .green
 
-                                        : hole.score == hole.par + 1
-                                            ? .orange
+                                        : hole.putts >= 3
+                                            ? .red
+                                            : .primary
 
-                                            : .red
+                                    )
+                                    .fontWeight(
 
-                                )
-                                .fontWeight(
+                                        hole.putts == 2
+                                        ? .regular
+                                        : .semibold
 
-                                    hole.score == hole.par
-                                    ? .regular
-                                    : .semibold
+                                    )
+                                    .frame(
+                                        width: 60,
+                                        alignment: .center
+                                    )
 
-                                )
+                                Group {
+
+                                    if hole.tracksFairway {
+
+                                        FairwaySelector(
+                                            selection: Binding(
+                                                get: {
+                                                    detail?.holes.first {
+                                                        $0.id == hole.id
+                                                    }?.fairway ?? .none
+                                                },
+                                                set: { value in
+
+                                                    guard var current = detail else {
+                                                        return
+                                                    }
+
+                                                    guard let index = current.holes.firstIndex(
+                                                        where: {
+                                                            $0.id == hole.id
+                                                        }
+                                                    ) else {
+                                                        return
+                                                    }
+
+                                                    current.holes[index].fairway = value
+                                                    detail = current
+
+                                                }
+                                            )
+                                        )
+
+                                    } else {
+
+                                        Text("-")
+                                            .foregroundColor(
+                                                Design.Color.secondaryText
+                                            )
+
+                                    }
+
+                                }
                                 .frame(
-                                    width: 60,
-                                    alignment: .center
-                                )
-
-
-                                Text(
-                                    "\(hole.putts)"
-                                )
-                                .foregroundColor(
-
-                                    hole.putts == 1
-                                    ? .green
-
-                                    : hole.putts >= 3
-                                        ? .red
-                                        : .primary
-
-                                )
-                                .fontWeight(
-
-                                    hole.putts == 2
-                                    ? .regular
-                                    : .semibold
-
-                                )
-                                .frame(
-                                    width: 60,
+                                    width: 90,
                                     alignment: .center
                                 )
 
                             }
                             .padding(.vertical, 6)
-
-
 
                             if hole.id != detail?.holes.last?.id {
 
