@@ -15,13 +15,11 @@ final class PythonEngine {
         command: String
     ) throws -> Data {
 
-
         let process = Process()
 
         let outputPipe = Pipe()
 
         let errorPipe = Pipe()
-
 
 
         let pythonURL = URL(
@@ -30,9 +28,20 @@ final class PythonEngine {
         )
 
 
-        let bridgeURL =
-            "/Users/EwV/fairway-ai/bridge.py"
+        guard let bridgeURL = Bundle.main.url(
+            forResource: "bridge",
+            withExtension: "py"
+        ) else {
 
+            throw NSError(
+                domain: "fAIrway",
+                code: 1,
+                userInfo: [
+                    NSLocalizedDescriptionKey:
+                        "bridge.py not found in app bundle"
+                ]
+            )
+        }
 
 
         let arguments = command
@@ -49,7 +58,7 @@ final class PythonEngine {
 
         process.arguments =
             [
-                bridgeURL
+                bridgeURL.path
             ] + arguments
 
 

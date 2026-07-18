@@ -139,10 +139,19 @@ class Importer:
         Import downloaded Golf4Watch HTML files.
         """
 
+        base_dir = Path(__file__).resolve().parent.parent.parent
+
+        html_dir = (
+            base_dir
+            / "data"
+            / "html"
+        )
+
         for summary in summaries:
 
-            file = Path(
-                f"data/html/{summary.id}.html"
+            file = (
+                html_dir
+                / f"{summary.id}.html"
             )
 
             if not file.exists():
@@ -153,16 +162,13 @@ class Importer:
 
                 continue
 
-
             html = file.read_text(
                 encoding="utf-8"
             )
 
-
             self.insert_round(
                 summary
             )
-
 
             holes = parse_holes(
                 html,
@@ -172,7 +178,6 @@ class Importer:
             self.insert_holes(
                 holes
             )
-
 
             shots = parse_shots(
                 html,

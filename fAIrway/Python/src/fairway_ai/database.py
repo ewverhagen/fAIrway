@@ -12,17 +12,24 @@ class Database:
         path: str | None = None
     ) -> None:
 
-
         if path is None:
 
-            project_root = Path(__file__).resolve().parents[2]
-
-            path = (
-                project_root
-                / "data"
-                / "fairway.db"
+            app_support = (
+                Path.home()
+                / "Library"
+                / "Application Support"
+                / "fAIrway"
             )
 
+            app_support.mkdir(
+                parents=True,
+                exist_ok=True
+            )
+
+            path = (
+                app_support
+                / "fairway.db"
+            )
 
         self.path = Path(path)
 

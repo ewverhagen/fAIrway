@@ -43,6 +43,9 @@
 		922AA19330026C900086E326 /* PythonDataService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 922AA19230026C900086E326 /* PythonDataService.swift */; };
 		922AA1953002A5E10086E326 /* ClubDetailViewLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 922AA1943002A5E10086E326 /* ClubDetailViewLoader.swift */; };
 		922AE5463006AB3A006D89F9 /* PerformanceIndex.swift in Sources */ = {isa = PBXBuildFile; fileRef = 922AE5453006AB3A006D89F9 /* PerformanceIndex.swift */; };
+		92302B193009FE8C00FEFA94 /* bridge.py in Resources */ = {isa = PBXBuildFile; fileRef = 92302B163009FE8B00FEFA94 /* bridge.py */; };
+		92302B1A3009FE8C00FEFA94 /* requirements.txt in Resources */ = {isa = PBXBuildFile; fileRef = 92302B173009FE8B00FEFA94 /* requirements.txt */; };
+		92302B1B3009FE8C00FEFA94 /* src in Resources */ = {isa = PBXBuildFile; fileRef = 92302B183009FE8C00FEFA94 /* src */; };
 		925EB8763004C03800B69D96 /* ComparisonHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 925EB8753004C03800B69D96 /* ComparisonHeader.swift */; };
 		925EB8783004C54500B69D96 /* InsightsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 925EB8773004C54500B69D96 /* InsightsView.swift */; };
 		925EB87A3004F76700B69D96 /* InsightsData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 925EB8793004F76700B69D96 /* InsightsData.swift */; };
@@ -109,6 +112,9 @@
 		922AA19230026C900086E326 /* PythonDataService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PythonDataService.swift; sourceTree = "<group>"; };
 		922AA1943002A5E10086E326 /* ClubDetailViewLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClubDetailViewLoader.swift; sourceTree = "<group>"; };
 		922AE5453006AB3A006D89F9 /* PerformanceIndex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PerformanceIndex.swift; sourceTree = "<group>"; };
+		92302B163009FE8B00FEFA94 /* bridge.py */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.script.python; path = bridge.py; sourceTree = "<group>"; };
+		92302B173009FE8B00FEFA94 /* requirements.txt */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = requirements.txt; sourceTree = "<group>"; };
+		92302B183009FE8C00FEFA94 /* src */ = {isa = PBXFileReference; lastKnownFileType = folder; path = src; sourceTree = "<group>"; };
 		925EB8753004C03800B69D96 /* ComparisonHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComparisonHeader.swift; sourceTree = "<group>"; };
 		925EB8773004C54500B69D96 /* InsightsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsightsView.swift; sourceTree = "<group>"; };
 		925EB8793004F76700B69D96 /* InsightsData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsightsData.swift; sourceTree = "<group>"; };
@@ -165,6 +171,7 @@
 		922AA128300248650086E326 /* fAIrway */ = {
 			isa = PBXGroup;
 			children = (
+				92302B153009FBE900FEFA94 /* Python */,
 				922AA17B30024C650086E326 /* App */,
 				922AA159300248C30086E326 /* Assets */,
 				922AA158300248B80086E326 /* Resources */,
@@ -290,6 +297,16 @@
 			path = App;
 			sourceTree = "<group>";
 		};
+		92302B153009FBE900FEFA94 /* Python */ = {
+			isa = PBXGroup;
+			children = (
+				92302B163009FE8B00FEFA94 /* bridge.py */,
+				92302B173009FE8B00FEFA94 /* requirements.txt */,
+				92302B183009FE8C00FEFA94 /* src */,
+			);
+			path = Python;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -396,6 +413,9 @@
 			files = (
 				922AA131300248660086E326 /* Preview Assets.xcassets in Resources */,
 				922AA12E300248660086E326 /* Assets.xcassets in Resources */,
+				92302B1A3009FE8C00FEFA94 /* requirements.txt in Resources */,
+				92302B193009FE8C00FEFA94 /* bridge.py in Resources */,
+				92302B1B3009FE8C00FEFA94 /* src in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

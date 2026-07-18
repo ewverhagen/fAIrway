@@ -3,6 +3,7 @@ Public API for Fairway AI.
 
 Stable interface between:
 - Repository
+- Database schema
 - Analytics engine
 - HTML parser
 - bridge.py
@@ -16,14 +17,14 @@ from statistics import mean
 
 
 from .repository import Repository
+from .schema import create_schema
 
 from .club import ClubAnalyzer
-
 from .html_round import HTMLRoundParser
 
 from .performance import PerformanceAnalyzer
 from fairway_ai.insights import InsightsAnalyzer
-from .performance_index import PerformanceIndexAnalyzer
+from fairway_ai.performance_index import PerformanceIndexAnalyzer
 
 from .api_models import (
     Dashboard,
@@ -48,6 +49,12 @@ class API:
 
 
         self.repository = repository
+
+
+        # Ensure database schema exists
+        create_schema(
+            self.repository.db
+        )
 
 
         self.club_analyzer = ClubAnalyzer(

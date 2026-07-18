@@ -5,6 +5,9 @@ struct HomeView: View {
     @EnvironmentObject
     private var appModel: AppModel
     
+    @State
+    private var lastRoundDetail: RoundDetail?
+    
     private let columns: [GridItem] = [
         
         GridItem(
@@ -198,9 +201,21 @@ struct HomeView: View {
             )
 
         )
+        .task {
+
+            guard let latestRound = appModel.rounds.first else {
+                return
+            }
+
+            lastRoundDetail = appModel.roundDetail(
+                for: latestRound.id
+            )
+
+        }
 
     }
-  
+        
+    
     // MARK: - Cards
 
     @ViewBuilder
@@ -260,6 +275,32 @@ struct HomeView: View {
     @ViewBuilder
     private func lastRoundCard() -> some View {
 
+        let holes = lastRoundDetail?.holes ?? []
+
+        let birdies = holes.filter {
+            $0.score <= $0.par - 1
+        }.count
+
+        let pars = holes.filter {
+            $0.score == $0.par
+        }.count
+
+        let bogeys = holes.filter {
+            $0.score == $0.par + 1
+        }.count
+
+        let doublePlus = holes.filter {
+            $0.score >= $0.par + 2
+        }.count
+
+        let onePutts = holes.filter {
+            $0.putts == 1
+        }.count
+
+        let twoPutts = holes.filter {
+            $0.putts == 2
+        }.count
+
         InfoCard(
             title: "Last Round"
         ) {
@@ -308,16 +349,99 @@ struct HomeView: View {
                     .foregroundColor(
                         Design.Color.secondaryText
                     )
+                    
+                }
+                Divider()
+
+                HStack(
+
+                    alignment: .top,
+
+                    spacing: 32
+
+                ) {
+
+                    VStack(
+
+                        alignment: .leading,
+
+                        spacing: 8
+
+                    ) {
+
+                        statRow(
+                            title: "Birdies",
+                            value: birdies,
+                            color: .blue
+                        )
+
+                        statRow(
+                            title: "Pars",
+                            value: pars,
+                            color: .green
+                        )
+
+                        statRow(
+                            title: "Bogeys",
+                            value: bogeys,
+                            color: .orange
+                        )
+
+                        statRow(
+                            title: "Double+",
+                            value: doublePlus,
+                            color: .red
+                        )
+
+                    }
+
+                    VStack(
+
+                        alignment: .leading,
+
+                        spacing: 8
+
+                    ) {
+
+                        statRow(
+                            title: "1 Putts",
+                            value: onePutts
+                        )
+
+                        statRow(
+                            title: "2 Putts",
+                            value: twoPutts
+                        )
+
+                    }
 
                 }
-
             }
+            
+        }
+        
+    }
+
+    @ViewBuilder
+    private func statRow(
+        title: String,
+        value: Int,
+        color: Color = .primary
+    ) -> some View {
+
+        HStack {
+
+            Text(title)
+                .foregroundColor(color)
+
+            Spacer()
+
+            Text("\(value)")
+                .fontWeight(.semibold)
 
         }
 
     }
-
-
 
     @ViewBuilder
     private func performanceIndexCard() -> some View {
