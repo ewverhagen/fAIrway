@@ -7,6 +7,7 @@ final class AppModel: ObservableObject {
     // MARK: - Services
     
     private let dataService: DataService
+    private var clubDetailCache: [String: ClubDetail] = [:]
     
     // MARK: - Published State
     
@@ -226,15 +227,23 @@ final class AppModel: ObservableObject {
     
     
     // MARK: - Club Detail
-    
+
     func clubDetail(
         for name: String
     ) -> ClubDetail {
-        
-        dataService.getClubDetail(
+
+        if let cached = clubDetailCache[name] {
+            return cached
+        }
+
+        let detail = dataService.getClubDetail(
             name: name
         )
-        
+
+        clubDetailCache[name] = detail
+
+        return detail
+
     }
     
     // MARK: - Round Detail

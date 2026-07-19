@@ -60,6 +60,23 @@ enum Design {
         static let secondaryText =
             SwiftUI.Color.secondary
 
-    }
+        static let selectedBackground =
+            SwiftUI.Color.accentColor.opacity(0.18)
 
+        static let selectedBorder =
+            SwiftUI.Color.accentColor.opacity(0.35)
+
+    }
+  
+    // MARK: - Row
+    
+    enum Row {
+
+        static let height: CGFloat = 38
+
+        static let horizontalPadding: CGFloat = 14
+
+        static let verticalPadding: CGFloat = 6
+
+    }
 }

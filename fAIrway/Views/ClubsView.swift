@@ -1,136 +1,89 @@
 import SwiftUI
 
-
 struct ClubsView: View {
-
 
     @EnvironmentObject
     private var appModel: AppModel
 
-
+    @State
+    private var expandedClub: String?
 
     var body: some View {
 
-
         NavigationStack {
 
-
             ScrollView {
-
 
                 VStack(
                     alignment: .leading,
                     spacing: Design.Spacing.large
                 ) {
 
+                    // MARK: Header
 
                     VStack(
                         alignment: .leading,
-                        spacing: Design.Spacing.small
+                        spacing: 2
                     ) {
 
-
                         Text("Clubs")
-                            .font(
-                                Design.Font.pageTitle
-                            )
+                            .font(Design.Font.pageTitle)
                             .bold()
 
-
-
                         Text("Your golf bag.")
-                            .font(
-                                Design.Font.caption
-                            )
+                            .font(Design.Font.caption)
                             .foregroundColor(
                                 Design.Color.secondaryText
                             )
 
                     }
 
+                    // MARK: Club Groups
 
-
-                    InfoCard(
-                        title: "Your Bag"
-                    ) {
-
+                    ForEach(
+                        groups,
+                        id: \.title
+                    ) { group in
 
                         VStack(
-                            spacing: 20
+                            alignment: .leading,
+                            spacing: Design.Spacing.small
                         ) {
 
+                            Label(
+                                group.title,
+                                systemImage: group.icon
+                            )
+                            .font(Design.Font.sectionTitle)
+                            .foregroundColor(
+                                Design.Color.secondaryText
+                            )
 
-                            ForEach(
-                                groups,
-                                id: \.title
-                            ) { group in
+                            VStack(
+                                spacing: 2
+                            ) {
 
+                                ForEach(
+                                    group.clubs
+                                ) { club in
 
-                                VStack(
-                                    alignment: .leading,
-                                    spacing: 8
-                                ) {
-
-
-                                    HStack(
-                                        spacing: 8
+                                    ClubExpandableRow(
+                                        club: club,
+                                        isExpanded:
+                                            expandedClub == club.name
                                     ) {
 
+                                        withAnimation(
+                                            .spring(
+                                                response: 0.32,
+                                                dampingFraction: 0.84
+                                            )
+                                        ) {
 
-                                        Image(
-                                            systemName: group.icon
-                                        )
-                                        .foregroundColor(
-                                            Design.Color.secondaryText
-                                        )
-
-
-                                        Text(
-                                            group.title
-                                        )
-                                        .font(
-                                            .headline
-                                        )
-
-                                    }
-
-
-
-                                    VStack(
-                                        spacing: 0
-                                    ) {
-
-
-                                        ForEach(
-                                            group.clubs
-                                        ) { club in
-
-
-                                            NavigationLink {
-
-
-                                                ClubDetailViewLoader(
-                                                    clubName: club.name
-                                                )
-
-
-                                            } label: {
-
-
-                                                ClubRow(
-                                                    club: club
-                                                )
-
-
-                                            }
-
-
-
-                                            if club.id != group.clubs.last?.id {
-
-                                                Divider()
-
-                                            }
+                                            expandedClub =
+                                                expandedClub == club.name
+                                                ? nil
+                                                : club.name
 
                                         }
 
@@ -139,6 +92,15 @@ struct ClubsView: View {
                                 }
 
                             }
+                            .padding(6)
+                            .background(
+                                Design.Color.cardBackground
+                            )
+                            .clipShape(
+                                RoundedRectangle(
+                                    cornerRadius: Design.Radius.card
+                                )
+                            )
 
                         }
 
@@ -150,9 +112,7 @@ struct ClubsView: View {
                 )
 
             }
-            .navigationTitle(
-                "Clubs"
-            )
+            .navigationTitle("Clubs")
 
         }
 

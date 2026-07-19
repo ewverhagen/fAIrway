@@ -1,163 +1,109 @@
 import SwiftUI
 
-
 struct ClubDetailView: View {
-
 
     let club: ClubDetail
 
-
-
     var body: some View {
 
+        VStack(
+            alignment: .leading,
+            spacing: 24
+        ) {
 
-        ScrollView {
+            // MARK: Performance
 
+            sectionHeader("Performance")
 
             VStack(
-                alignment: .leading,
-                spacing: 32
+                spacing: 0
             ) {
 
+                MetricRow(
+                    title: "Typical Distance",
+                    value: club.averageDistanceText
+                )
 
-                // MARK: Header
+                Divider()
 
-                VStack(
-                    alignment: .leading,
-                    spacing: 8
-                ) {
+                MetricRow(
+                    title: "Best 5% Distance",
+                    value: club.longestDistanceText
+                )
 
+            }
 
-                    Text(club.name)
-                        .font(
-                            .system(
-                                size: 42,
-                                weight: .bold
-                            )
-                        )
+            Divider()
 
+            // MARK: Accuracy
 
-                    Text(
-                        "Number of shots: \(club.shotsRecordedText)"
-                    )
-                    .font(
-                        .title3
-                    )
-                    .foregroundColor(
-                        Design.Color.secondaryText
-                    )
+            sectionHeader("Accuracy")
 
-                }
+            VStack(
+                spacing: 0
+            ) {
 
+                MetricRow(
+                    title: "Average Offline",
+                    value: club.averageLateralText
+                )
 
+                Divider()
 
-                InfoCard(
-                    title: "Distance"
-                ) {
+                MetricRow(
+                    title: "Shot Dispersion",
+                    value: club.dispersionText
+                )
 
-                    VStack(
-                        spacing: 0
-                    ) {
+                Divider()
 
-                        MetricRow(
-                            title: "Typical Distance",
-                            value: club.averageDistanceText
-                        )
+                MetricRow(
+                    title: "95% Miss Range",
+                    value: club.p95LateralText
+                )
 
-                        Divider()
+            }
 
-                        MetricRow(
-                            title: "Best 5% Distance",
-                            value: club.longestDistanceText
-                        )
+            Divider()
 
-                    }
+            // MARK: AI Coach
 
-                }
+            sectionHeader("AI Coach")
 
-
-
-                // MARK: Accuracy
-
-                InfoCard(
-                    title: "Accuracy"
-                ) {
-
-
-                    VStack(
-                        spacing: 0
-                    ) {
-
-
-                        MetricRow(
-                            title: "Average Offline",
-                            value:
-                                club.averageLateralText
-                        )
-
-
-                        Divider()
-
-
-                        MetricRow(
-                            title: "Dispersion",
-                            value:
-                                club.dispersionText
-                        )
-
-
-                        Divider()
-
-
-                        MetricRow(
-                            title: "95% Miss Range",
-                            value:
-                                club.p95LateralText
-                        )
-
-                    }
-
-                }
-
-
-
-                // MARK: AI Insight
-
-                InfoCard(
-                    title: "AI Coach"
-                ) {
-
-
-                    Text(
-
+            Text(
 """
-Your \(club.name) average is \(club.averageDistanceText).
+Your \(club.name) averages \(club.averageDistanceText).
 
-Your average lateral result is \(club.averageLateralText).
-Your normal dispersion is \(club.dispersionText).
+Your average miss offline is \(club.averageLateralText), with a normal dispersion of \(club.dispersionText).
 
 The biggest improvement opportunity is reducing your largest misses.
 """
-
-                    )
-                    .fixedSize(
-                        horizontal: false,
-                        vertical: true
-                    )
-
-                }
-
-
-            }
-            .padding(40)
+            )
+            .font(.body)
+            .foregroundColor(
+                Design.Color.secondaryText
+            )
+            .fixedSize(
+                horizontal: false,
+                vertical: true
+            )
 
         }
-        .background(
-            Color(
-                nsColor:
-                    .windowBackgroundColor
-            )
-        )
+        .padding(.horizontal, 20)
+        .padding(.top, 4)
+        .padding(.bottom, 16)
+    }
+
+    // MARK: Section Header
+
+    @ViewBuilder
+    private func sectionHeader(
+        _ title: String
+    ) -> some View {
+
+        Text(title)
+            .font(.headline)
+            .foregroundColor(.primary)
 
     }
 

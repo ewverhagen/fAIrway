@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		92094126300CA35A00EFACDC /* ClubExpandableRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92094125300CA35A00EFACDC /* ClubExpandableRow.swift */; };
 		921AEE693006D28C0038BB43 /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 921AEE683006D28C0038BB43 /* Settings.swift */; };
 		921AEE6B3007FAB50038BB43 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 921AEE6A3007FAB50038BB43 /* LoginView.swift */; };
 		921AEE6D3008026F0038BB43 /* KeychainService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 921AEE6C3008026F0038BB43 /* KeychainService.swift */; };
@@ -72,6 +73,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		92094125300CA35A00EFACDC /* ClubExpandableRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClubExpandableRow.swift; sourceTree = "<group>"; };
 		921AEE683006D28C0038BB43 /* Settings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Settings.swift; sourceTree = "<group>"; };
 		921AEE6A3007FAB50038BB43 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
 		921AEE6C3008026F0038BB43 /* KeychainService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainService.swift; sourceTree = "<group>"; };
@@ -266,6 +268,7 @@
 				925EB8773004C54500B69D96 /* InsightsView.swift */,
 				922AA163300249150086E326 /* SettingsView.swift */,
 				921AEE6A3007FAB50038BB43 /* LoginView.swift */,
+				92094125300CA35A00EFACDC /* ClubExpandableRow.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -458,6 +461,7 @@
 				922AA17430024B3C0086E326 /* ClubSummary.swift in Sources */,
 				922AA16A300249F90086E326 /* MetricRow.swift in Sources */,
 				922AA164300249150086E326 /* SettingsView.swift in Sources */,
+				92094126300CA35A00EFACDC /* ClubExpandableRow.swift in Sources */,
 				921AEE693006D28C0038BB43 /* Settings.swift in Sources */,
 				922AA1953002A5E10086E326 /* ClubDetailViewLoader.swift in Sources */,
 				922AA17D30024C9F0086E326 /* AppModel.swift in Sources */,
