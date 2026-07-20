@@ -74,7 +74,7 @@ struct HomeView: View {
 
                         Text(
 
-                            "Handicap \(appModel.dashboard.handicapText) • \(appModel.dashboard.roundsPlayedText) Rounds"
+                            "Handicap 20.9 • \(appModel.dashboard.roundsPlayedText) Rounds"
 
                         )
                         .font(.headline)

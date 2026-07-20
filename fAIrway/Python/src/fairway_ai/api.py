@@ -23,7 +23,7 @@ from .club import ClubAnalyzer
 from .html_round import HTMLRoundParser
 
 from .performance import PerformanceAnalyzer
-from fairway_ai.insights import InsightsAnalyzer
+from fairway_ai.insights2 import InsightsAnalyzer
 from fairway_ai.performance_index import PerformanceIndexAnalyzer
 
 from .api_models import (
