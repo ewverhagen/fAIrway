@@ -5,11 +5,8 @@ struct LoginView: View {
     @Environment(\.dismiss)
     private var dismiss
 
-    let onSync: (
-        String,
-        String,
-        Bool
-    ) -> Void
+    @EnvironmentObject
+    private var appModel: AppModel
 
     @State
     private var email = ""
@@ -20,155 +17,99 @@ struct LoginView: View {
     @State
     private var rememberMe = true
 
-
     var body: some View {
 
-        VStack(
-            alignment: .leading,
-            spacing: Design.Spacing.large
-        ) {
+        VStack(alignment: .leading,
+               spacing: Design.Spacing.large) {
 
             Text("Golf4Watch Login")
-                .font(
-                    Design.Font.pageTitle
-                )
+                .font(Design.Font.pageTitle)
                 .bold()
 
+            Text("Sign in to synchronise your Golf4Watch data.")
+                .font(Design.Font.caption)
+                .foregroundColor(Design.Color.secondaryText)
 
-            Text(
-                "Sign in to synchronise your Golf4Watch data."
-            )
-            .font(
-                Design.Font.caption
-            )
-            .foregroundColor(
-                Design.Color.secondaryText
-            )
+            InfoCard(title: "Account") {
 
+                VStack(spacing: 16) {
 
-            InfoCard(
-                title: "Account"
-            ) {
+                    TextField("Email", text: $email)
+                        .textFieldStyle(.roundedBorder)
 
-                VStack(
-                    spacing: 16
-                ) {
+                    SecureField("Password", text: $password)
+                        .textFieldStyle(.roundedBorder)
 
-                    TextField(
-                        "Email",
-                        text: $email
-                    )
-                    .textFieldStyle(
-                        .roundedBorder
-                    )
-
-
-                    SecureField(
-                        "Password",
-                        text: $password
-                    )
-                    .textFieldStyle(
-                        .roundedBorder
-                    )
-
-
-                    Toggle(
-                        "Remember me",
-                        isOn: $rememberMe
-                    )
-
+                    Toggle("Remember me",
+                           isOn: $rememberMe)
                 }
                 .padding(.vertical, 4)
-
             }
-
 
             HStack {
 
                 Spacer()
 
-
                 Button("Cancel") {
-
                     dismiss()
-
                 }
-
 
                 Button("Sync") {
 
-                    if rememberMe {
+                    Task {
 
-                        KeychainService.shared.save(
+                        await appModel.sync(
                             email: email,
-                            password: password
+                            password: password,
+                            rememberMe: rememberMe
                         )
 
-                    } else {
-
-                        KeychainService.shared.delete()
+                        dismiss()
 
                     }
 
-
-                    onSync(
-                        email,
-                        password,
-                        rememberMe
-                    )
-
-
-                    dismiss()
-
                 }
-                .buttonStyle(
-                    .borderedProminent
-                )
+                .buttonStyle(.borderedProminent)
                 .disabled(
                     email.isEmpty ||
-                    password.isEmpty
+                    password.isEmpty ||
+                    appModel.isSyncing
                 )
+            }
+
+            if appModel.isSyncing {
+
+                HStack {
+
+                    ProgressView()
+
+                    Text("Synchronising Golf4Watch...")
+                        .foregroundColor(
+                            Design.Color.secondaryText
+                        )
+
+                }
 
             }
 
         }
         .padding(32)
         .frame(width: 420)
-        .onAppear {
-
-            loadCredentials()
-
-        }
+        .onAppear(perform: loadCredentials)
 
     }
-
-
 
     // MARK: - Keychain
 
     private func loadCredentials() {
 
-        guard let credentials = KeychainService.shared.load()
-        else {
-
-            print("No Golf4Watch credentials found")
-
-            return
-
-        }
-
+        guard let credentials =
+            KeychainService.shared.load()
+        else { return }
 
         email = credentials.email
-
         password = credentials.password
-
         rememberMe = true
-
-
-        print(
-            "Loaded Golf4Watch credentials for \(credentials.email)"
-        )
-
     }
 
 }

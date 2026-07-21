@@ -36,9 +36,6 @@ protocol DataService {
 
     func getInsights() -> InsightsData
 
-    // MARK: - Settings
-
-    func getSettings() -> AppSettings
 
     // MARK: - Sync
 

@@ -55,7 +55,6 @@ sys.path.insert(
 from fairway_ai.api import API
 from fairway_ai.database import Database
 from fairway_ai.repository import Repository
-from fairway_ai.settings import load_settings
 
 
 # ---------------------------------------------------------
@@ -387,12 +386,6 @@ def main():
 
         output(
             api.performance()
-        )
-        
-    elif command == "settings":
-
-        output(
-            load_settings()
         )
 
     elif command == "performance-index":

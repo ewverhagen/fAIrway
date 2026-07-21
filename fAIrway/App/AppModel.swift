@@ -15,11 +15,11 @@ final class AppModel: ObservableObject {
     
     @Published private(set) var rounds: [RoundSummary]
     
+    @Published private(set) var lastRoundDetail: RoundDetail
+    
     @Published private(set) var clubs: [ClubSummary]
     
     @Published private(set) var performance: PerformanceData
-    
-    @Published private(set) var settings: AppSettings
     
     @Published private(set) var performanceIndex: PerformanceIndex
     
@@ -63,6 +63,17 @@ final class AppModel: ObservableObject {
         )
         
         rounds = []
+        
+        lastRoundDetail = RoundDetail(
+            score: 0,
+            par: 0,
+            putts: 0,
+            stableford: 0,
+            course: "",
+            date: Date(),
+            holes: [],
+            shots: []
+        )
         
         clubs = []
         
@@ -151,26 +162,6 @@ final class AppModel: ObservableObject {
             
         )
         
-        settings = AppSettings(
-            
-            profile: "16-20",
-            
-            recentRounds: 5,
-            
-            driverFilter: 190,
-            
-            minimumClubSamples: 30,
-            
-            strokesGainedBucket: 20,
-            
-            driverDistance: "auto",
-            
-            gir: "auto",
-            
-            putts: "auto"
-            
-        )
-        
         insights = .empty
         
         Task {
@@ -178,7 +169,6 @@ final class AppModel: ObservableObject {
             await refresh()
             
         }
-        
     }
     
     // MARK: - Refresh
@@ -211,12 +201,6 @@ final class AppModel: ObservableObject {
             
             group.addTask {
                 await self.loadInsights()
-            }
-            
-            group.addTask {
-                
-                await self.loadSettings()
-                
             }
             
         }
@@ -287,15 +271,30 @@ final class AppModel: ObservableObject {
     }
     
     private func loadRounds() async {
-        
+
         let value = await Task.detached {
-            
+
             self.dataService.getRounds()
-            
+
         }.value
-        
+
         rounds = value
-        
+
+
+        if let latest = value.first {
+
+            let detail = await Task.detached {
+
+                self.dataService.getRoundDetail(
+                    id: latest.id
+                )
+
+            }.value
+
+            lastRoundDetail = detail
+
+        }
+
     }
     
     private func loadClubs() async {
@@ -347,64 +346,69 @@ final class AppModel: ObservableObject {
         
     }
     
-    private func loadSettings() async {
-        
-        let value = await Task.detached {
-            
-            self.dataService.getSettings()
-            
-        }.value
-        
-        settings = value
-        
-    }
-    
     // MARK: - Sync
-    
+
+    @MainActor
     func sync(
         email: String,
         password: String,
         rememberMe: Bool
-    ) {
-        
+    ) async {
+
         guard !isSyncing else {
             return
         }
-        
+
+        // Allow SwiftUI to finish the current update cycle
+        await Task.yield()
+
         isSyncing = true
-        
-        Task {
-            
-            await Task.detached {
-                
-                self.dataService.sync(
-                    email: email,
-                    password: password
-                )
-                
-            }.value
-            
-            if rememberMe {
-                
-                KeychainService.shared.save(
-                    email: email,
-                    password: password
-                )
-                
-            } else {
-                
-                KeychainService.shared.delete()
-                
-            }
-            
-            await refresh()
-            
+
+        defer {
+
             isSyncing = false
-            
-            syncMessage =
-            "Golf4Watch sync completed successfully."
-            
+
         }
-        
+
+
+        await Task.detached(
+            priority: .userInitiated
+        ) {
+
+            self.dataService.sync(
+                email: email,
+                password: password
+            )
+
+        }
+        .value
+
+
+        if rememberMe {
+
+            KeychainService.shared.save(
+                email: email,
+                password: password
+            )
+
+        } else {
+
+            KeychainService.shared.delete()
+
+        }
+
+
+        // Allow the sheet/button update to complete
+        await Task.yield()
+
+        await refresh()
+
+
+        // Publish after refresh completes
+        await Task.yield()
+
+        syncMessage =
+            "Golf4Watch sync completed successfully."
+
     }
 }

@@ -592,71 +592,7 @@ final class PythonDataService: DataService {
         }
 
     }
-    
-    // MARK: - Settings
-
-    func getSettings() -> AppSettings {
-
-        do {
-
-            let data = try engine.execute(
-                command: "settings"
-            )
-
-            let response = try JSONDecoder().decode(
-                SettingsResponse.self,
-                from: data
-            )
-
-            return AppSettings(
-
-                profile: response.profile,
-
-                recentRounds: response.recentRounds,
-
-                driverFilter: response.driverFilter,
-
-                minimumClubSamples: response.minimumClubSamples,
-
-                strokesGainedBucket: response.strokesGainedBucket,
-
-                driverDistance: response.driverDistance,
-
-                gir: response.gir,
-
-                putts: response.putts
-
-            )
-
-        } catch {
-
-            print("SETTINGS ERROR")
-            print(error)
-
-            return AppSettings(
-
-                profile: "16-20",
-
-                recentRounds: 5,
-
-                driverFilter: 190,
-
-                minimumClubSamples: 30,
-
-                strokesGainedBucket: 20,
-
-                driverDistance: "auto",
-
-                gir: "auto",
-
-                putts: "auto"
-
-            )
-
-        }
-
-    }
-    
+        
     // MARK: - Performance Index
 
     func getPerformanceIndex() -> PerformanceIndex {
@@ -1090,47 +1026,5 @@ final class PythonDataService: DataService {
         }
 
     }
-    // MARK: - Settings
-
-    private struct SettingsResponse: Codable {
-
-        let profile: String
-
-        let recentRounds: Int
-
-        let driverFilter: Int
-
-        let minimumClubSamples: Int
-
-        let strokesGainedBucket: Int
-
-        let driverDistance: String
-
-        let gir: String
-
-        let putts: String
-
-        enum CodingKeys: String, CodingKey {
-
-            case profile
-
-            case recentRounds = "recent_rounds"
-
-            case driverFilter = "driver_filter"
-
-            case minimumClubSamples = "minimum_club_samples"
-
-            case strokesGainedBucket = "strokes_gained_bucket"
-
-            case driverDistance = "driver_distance"
-
-            case gir
-
-            case putts
-
-        }
-
-    }
     
 }
-

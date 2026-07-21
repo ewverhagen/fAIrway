@@ -11,6 +11,7 @@ struct SidebarView: View {
     @State
     private var showLogin = false
 
+
     var body: some View {
 
         VStack {
@@ -27,6 +28,7 @@ struct SidebarView: View {
                     NavigationItem.home
                 )
 
+
                 Label(
                     "Rounds",
                     systemImage: "flag"
@@ -34,6 +36,7 @@ struct SidebarView: View {
                 .tag(
                     NavigationItem.rounds
                 )
+
 
                 Label(
                     "Clubs",
@@ -43,6 +46,7 @@ struct SidebarView: View {
                     NavigationItem.clubs
                 )
 
+
                 Label(
                     "Performance",
                     systemImage: "chart.line.uptrend.xyaxis"
@@ -50,6 +54,7 @@ struct SidebarView: View {
                 .tag(
                     NavigationItem.performance
                 )
+
 
                 Label(
                     "Insights",
@@ -59,20 +64,14 @@ struct SidebarView: View {
                     NavigationItem.insights
                 )
 
-                Label(
-                    "Settings",
-                    systemImage: "gearshape"
-                )
-                .tag(
-                    NavigationItem.settings
-                )
-
             }
             .listStyle(
                 .sidebar
             )
 
+
             Divider()
+
 
             Button {
 
@@ -96,21 +95,17 @@ struct SidebarView: View {
             isPresented: $showLogin
         ) {
 
-            LoginView { email, password, rememberMe in
-
-                appModel.sync(
-                    email: email,
-                    password: password,
-                    rememberMe: rememberMe
+            LoginView()
+                .environmentObject(
+                    appModel
                 )
-
-            }
 
         }
 
     }
 
 }
+
 
 struct SidebarView_Previews: PreviewProvider {
 

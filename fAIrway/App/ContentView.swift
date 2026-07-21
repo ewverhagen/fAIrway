@@ -40,10 +40,6 @@ struct ContentView: View {
 
                 InsightsView()
 
-            case .settings:
-
-                SettingsView()
-
             case .none:
 
                 HomeView()
