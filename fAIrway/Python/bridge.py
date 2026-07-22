@@ -12,6 +12,7 @@ python3 bridge.py clubs
 python3 bridge.py club <name>
 python3 bridge.py performance
 python3 bridge.py performance-index
+python3 bridge.py insight
 python3 bridge.py insights
 python3 bridge.py sync <email> <password>
 """
@@ -392,6 +393,12 @@ def main():
 
         output(
             api.performance_index()
+        )
+
+    elif command == "insight":
+
+        output(
+            api.insight()
         )
 
     elif command == "insights":

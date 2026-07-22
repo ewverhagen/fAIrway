@@ -23,7 +23,8 @@ from .club import ClubAnalyzer
 from .html_round import HTMLRoundParser
 
 from .performance import PerformanceAnalyzer
-from fairway_ai.insights2 import InsightsAnalyzer
+from fairway_ai.insights import InsightsAnalyzer as ExecutiveInsightsAnalyzer
+from fairway_ai.insights2 import InsightsAnalyzer as CoachingInsightsAnalyzer
 from fairway_ai.performance_index import PerformanceIndexAnalyzer
 
 from .api_models import (
@@ -835,13 +836,21 @@ class API:
     # ---------------------------------------------------------
     # Insights
     # ---------------------------------------------------------
+    def insight(self):
 
+        analyzer = ExecutiveInsightsAnalyzer(
+            self.repository
+        
+        )
+
+        return analyzer.analyze()
+    
     def insights(
         self,
     ):
 
 
-        analyzer = InsightsAnalyzer(
+        analyzer = CoachingInsightsAnalyzer(
             self.repository
         )
 

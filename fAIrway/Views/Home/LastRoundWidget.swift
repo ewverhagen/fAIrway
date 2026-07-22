@@ -109,42 +109,51 @@ struct LastRoundWidget: View {
             ) {
 
                 if let round = latestRound {
-
-                    Text(
-                        "\(round.score)"
-                    )
-                    .font(
-                        Design.Font.heroMetric
-                    )
-
-                    VStack(
-                        alignment: .leading,
-                        spacing: Design.Widget.headerSpacing
-                    ) {
-
-                        Text(
-                            round.course
-                        )
-                        .font(
-                            Design.Font.widgetTitle
-                        )
-
-                        Text(
-                            formattedDate(
-                                round.date
-                            )
-                        )
-                        .font(
-                            Design.Font.caption
-                        )
-                        .foregroundColor(
-                            Design.Color.secondaryText
-                        )
-
+                    
+                    HStack(alignment: .top) {
+                        
+                        // Fixed score column
+                        
+                        VStack {
+                            
+                            Text("\(round.score)")
+                                .font(Design.Font.heroMetric)
+                            
+                            Text(round.course)
+                                .font(Design.Font.widgetTitle)
+                            
+                            Text(formattedDate(round.date))
+                                .font(Design.Font.caption)
+                            
+                        }
+                        .frame(width: 220)
+                        
+                        Divider()
+                        
+                        // Executive Summary
+                        
+                        VStack(alignment: .leading, spacing: 12) {
+                            
+                            Text("Executive Summary")
+                                .font(.headline)
+                            
+                            Divider()
+                            
+                            Text(appModel.insight.headline)
+                                .font(.title3.weight(.semibold))
+                            
+                            Text(appModel.insight.summary)
+                                .font(.body)
+                                .fixedSize(horizontal: false,
+                                           vertical: true)
+                            
+                        }
+                        .frame(maxWidth: .infinity,
+                               alignment: .leading)
+                        
                     }
-
                 }
-
+                
                 Divider()
                 HStack(
                     alignment: .top,
@@ -218,12 +227,12 @@ struct LastRoundWidget: View {
                         )
 
                         detailRow(
-                            title: "Total",
+                            title: "Total Putts",
                             value: "\(appModel.lastRoundDetail.putts)"
                         )
 
                         detailRow(
-                            title: "Putts/H",
+                            title: "Putts / Hole",
                             value: String(
                                 format: "%.2f",
                                 appModel.performance.lastRoundPutts
@@ -256,7 +265,7 @@ struct LastRoundWidget: View {
                         )
 
                         detailRow(
-                            title: "Driver",
+                            title: "Driver Distance",
                             value: "\(Int(appModel.performance.lastRoundDriverDistance)) m"
                         )
 
@@ -269,7 +278,7 @@ struct LastRoundWidget: View {
                         )
 
                         detailRow(
-                            title: "Greens",
+                            title: "Greens Reached",
                             value: String(
                                 format: "%.1f%%",
                                 appModel.performance.lastRoundGreenReached

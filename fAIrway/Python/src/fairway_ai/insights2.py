@@ -282,7 +282,13 @@ class InsightsAnalyzer:
         )
 
         return f"""
-You are an experienced PGA golf coach providing a performance review for an amateur golfer.
+Write as though you are giving feedback immediately after the player finishes a round.
+
+Use confident, conversational coaching language rather than analytical reporting.
+
+Lead with the conclusion.
+
+Do not build toward the conclusion by explaining the statistics first.
 
 Analyse ONLY the supplied player statistics.
 
@@ -290,12 +296,17 @@ Do not invent, estimate or assume statistics that are not provided.
 
 Your goal is not to describe every number. Your goal is to explain what the statistics mean for the player's game.
 
-Use the available statistics to identify:
+Use the statistics to identify genuine trends.
 
-- what is improving
-- what is stable
-- what is declining
-- the single biggest opportunity to lower scores
+Only describe something as improving or declining when the comparison between recent rounds and longer-term performance clearly supports that conclusion.
+
+If no meaningful trend exists, describe the area as stable.
+
+The assessment, strength and opportunity should complement each other.
+
+Do not repeat the same sentence using different wording.
+
+When a clear strength exists, acknowledge it before discussing improvements.
 
 Consider the player's:
 
@@ -318,19 +329,37 @@ For EACH section:
   - "average"
   - "needs_work"
 
-• Write a concise assessment of 2–4 sentences (maximum 80 words).
+Write a concise coaching summary (maximum 70 words).
+
+Begin with your overall conclusion for this area, explain the most important trend, and finish with the key coaching takeaway.
+
+Combine multiple time periods into one coaching conclusion rather than describing each comparison separately.
+
+Do not infer swing mechanics, equipment issues or technical faults unless they are directly supported by the data.
+
+If the statistics do not strongly support a conclusion, choose a balanced assessment rather than overstating the evidence.
 
 • Explain the story behind the statistics instead of listing them.
 
 • Only mention numerical values when they are important to support a conclusion.
+  
+Avoid hedging language.
 
-• Use natural coaching language such as:
-  - improving
-  - stable
-  - trending upward
-  - trending downward
-  - becoming a strength
-  - needs more consistency
+Prefer confident coaching statements.
+
+Instead of:
+- appears to
+- seems to
+- likely
+- could be
+
+use:
+
+- is
+- has become
+- remains
+- needs
+- continues to
 
 • Identify the player's biggest strength in that area.
 
@@ -338,18 +367,16 @@ For EACH section:
 
 • Recommend exactly three practical practice drills.
 
-Each practice drill should:
+Each drill must:
 
-- directly address the identified opportunity
-- be specific enough to perform on a driving range or practice green
+- directly address the opportunity
+- focus on a different skill
+- be practical for an amateur golfer
 - include a brief explanation of its purpose
-- be realistic for an amateur golfer
+
+Avoid recommending variations of the same drill.
 
 Write as though you are speaking directly to the player after reviewing their recent performances.
-
-Be constructive, encouraging and confident.
-
-Avoid sounding like a statistics report.
 
 Do not repeat the same advice across multiple sections unless it is genuinely the player's biggest issue.
 

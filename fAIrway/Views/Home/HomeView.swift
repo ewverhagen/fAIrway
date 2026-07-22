@@ -16,9 +16,7 @@ struct HomeView: View {
 
                 // MARK: - Header
 
-                HStack(
-                    alignment: .top
-                ) {
+                HStack(alignment: .top) {
 
                     VStack(
                         alignment: .leading,
@@ -26,26 +24,18 @@ struct HomeView: View {
                     ) {
 
                         Text("fAIrway")
-                            .font(
-                                Design.Font.appTitle
-                            )
+                            .font(Design.Font.appTitle)
 
-                        Text(
-                            "Golf Intelligence Dashboard"
-                        )
-                        .font(
-                            Design.Font.subtitle
-                        )
-                        .foregroundColor(
-                            Design.Color.secondaryText
-                        )
+                        Text("Golf Intelligence Dashboard")
+                            .font(Design.Font.subtitle)
+                            .foregroundColor(
+                                Design.Color.secondaryText
+                            )
 
                         Text(
                             "Handicap 20.9 • \(appModel.dashboard.roundsPlayedText) Rounds"
                         )
-                        .font(
-                            Design.Font.headerInfo
-                        )
+                        .font(Design.Font.headerInfo)
                         .foregroundColor(
                             Design.Color.focus
                         )
@@ -81,11 +71,11 @@ struct HomeView: View {
 
                 }
 
-                // MARK: - Top Row
+                // MARK: - Hero
 
                 LastRoundWidget()
 
-                // MARK: - Bottom Row
+                // MARK: - Dashboard
 
                 HStack(
                     alignment: .top,

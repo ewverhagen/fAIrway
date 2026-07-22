@@ -5,6 +5,8 @@ protocol DataService {
     // MARK: - Dashboard
 
     func getDashboard() -> Dashboard
+    
+    func getInsight() -> InsightReport
 
     // MARK: - Rounds
 

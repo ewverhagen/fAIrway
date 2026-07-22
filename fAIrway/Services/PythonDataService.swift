@@ -61,7 +61,33 @@ final class PythonDataService: DataService {
         }
         
     }
-    
+    // MARK: - Executive Insight
+
+    func getInsight() -> InsightReport {
+
+        do {
+
+            let data = try engine.execute(
+                command: "insight"
+            )
+
+            return try JSONDecoder().decode(
+                InsightReport.self,
+                from: data
+            )
+
+        } catch {
+
+            print(error)
+
+            return InsightReport(
+                headline: "Insight unavailable",
+                summary: "No executive summary available."
+            )
+
+        }
+
+    }
     // MARK: - Insights
     
     func getInsights() -> InsightsData {

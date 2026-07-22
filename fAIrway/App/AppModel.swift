@@ -24,6 +24,11 @@ final class AppModel: ObservableObject {
     @Published private(set) var performanceIndex: PerformanceIndex
     
     @Published private(set) var insights: InsightsData
+    @Published private(set) var insight = InsightReport(
+        headline: "Loading...",
+        summary: "Generating executive summary..."
+    )
+    
     
     // MARK: - Status
     
@@ -161,9 +166,13 @@ final class AppModel: ObservableObject {
             )
             
         )
-        
+               
         insights = .empty
         
+        insight = InsightReport(
+            headline: "Loading...",
+            summary: "Generating executive summary..."
+        )
         Task {
             
             await refresh()
@@ -201,6 +210,10 @@ final class AppModel: ObservableObject {
             
             group.addTask {
                 await self.loadInsights()
+            
+            }
+            group.addTask {
+                await self.loadInsight()
             }
             
         }
@@ -344,6 +357,17 @@ final class AppModel: ObservableObject {
         
         insights = value
         
+    }
+    private func loadInsight() async {
+
+        let value = await Task.detached {
+
+            self.dataService.getInsight()
+
+        }.value
+
+        insight = value
+
     }
     
     // MARK: - Sync

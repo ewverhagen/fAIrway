@@ -1,21 +1,25 @@
 """
-AI insights.
+AI Round Insight
 
-Produces coaching recommendations based on
-the player's long-term performance.
+Uses a language model to generate a concise
+executive summary for the Home dashboard.
 
-This module does not calculate statistics.
-Instead, it consumes the existing analyzers,
-evaluates the player's performance against
-defined benchmarks, and translates those
-results into actionable coaching advice.
+The module does not calculate statistics.
+
+Instead, it consumes the existing
+PerformanceAnalyzer, builds a performance
+context, submits it to the AI, and converts
+the response into an InsightReport.
 """
 
 from __future__ import annotations
+from openai import OpenAI
 
 from dataclasses import dataclass
+from typing import Any
 
-from fairway_ai.benchmarks import BENCHMARKS
+import json
+
 from fairway_ai.performance import PerformanceAnalyzer
 from fairway_ai.repository import Repository
 
@@ -26,57 +30,11 @@ from fairway_ai.repository import Repository
 
 
 @dataclass
-class InsightSection:
-
-    status: str
-
-    assessment: str
-
-    strength: str
-
-    opportunity: str
-
-    practice: list[str]
-
-
-@dataclass
 class InsightReport:
 
-    tee_game: InsightSection
+    headline: str
 
-    approach: InsightSection
-
-    putting: InsightSection
-
-
-# ---------------------------------------------------------
-# Snapshot
-# ---------------------------------------------------------
-    """
-    Snapshot of the player's current form.
-
-    The snapshot is calculated from the
-    five most recent rounds and is used
-    by the coaching engine to compare
-    performance against the benchmark
-    profile.
-    """
-
-@dataclass
-class PlayerSnapshot:
-
-    score: float
-
-    score_trend: float
-
-    gir: float
-
-    gir_trend: float
-
-    recent_putts: float
-
-    driver_distance: float
-
+    summary: str
 
 # ---------------------------------------------------------
 # Analyzer
@@ -100,6 +58,7 @@ class InsightsAnalyzer:
 
         )
 
+        self._client = OpenAI()
     # ---------------------------------------------------------
     # Analyze
     # ---------------------------------------------------------
@@ -109,7 +68,18 @@ class InsightsAnalyzer:
         self,
 
     ) -> InsightReport:
+        """
+        Analyse the player's performance.
 
+        Workflow:
+
+        1. Collect performance statistics.
+        2. Build the performance context.
+        3. Construct a prompt.
+        4. Submit the prompt to the language model.
+        5. Parse the JSON response into an
+           InsightReport.
+        """
 
         performance = (
 
@@ -118,336 +88,321 @@ class InsightsAnalyzer:
         )
 
 
-        #
-        # Snapshot of the player's current form.
-        # Built from the most recent five rounds.
-        #
+        context = (
 
-        snapshot = PlayerSnapshot(
+            self._build_context(
 
-            score=
-                performance.recent_score,
+                performance
 
-            score_trend=
-                performance.score_trend,
-
-            gir=
-                performance.recent_gir,
-
-            gir_trend=
-                performance.gir_trend,
-
-            recent_putts=
-                round(
-                    performance.recent_putts_per_hole * 18,
-                ),
-                
-            driver_distance=
-                performance.recent_driver_distance,
+            )
 
         )
 
+
+        prompt = (
+
+            self._build_prompt(
+
+                context
+
+            )
+
+        )
+
+
+        response = (
+
+            self._call_llm(
+
+                prompt
+
+            )
+
+        )
+
+
+        return (
+
+            self._parse_response(
+
+                response
+
+            )
+
+        )
+
+
+    # ---------------------------------------------------------
+    # Build Context
+    # ---------------------------------------------------------
+
+    def _build_context(
+
+        self,
+
+        performance,
+
+    ) -> dict[str, Any]:
+        """
+        Build the performance context that will be
+        supplied to the language model.
+
+        The context intentionally contains only
+        statistics that help the AI identify
+        strengths, weaknesses and trends.
+        """
+
+        return {
+
+        "player": {
+
+            "handicap": 20.9,
+
+        },
+
+
+        "last_round": {
+
+            "gir": performance.last_round_gir,
+
+            "greens_reached": performance.last_round_green_reached,
+
+            "driver_distance": performance.last_round_driver_distance,
+
+            "putts_per_hole": performance.last_round_putts,
+
+        },
+        
+    
+        "last_five": {
+
+        "average_score": performance.recent_score,
+
+        "gir": performance.recent_gir,
+
+        "greens_reached": performance.recent_green_reached,
+
+        "driver_distance": performance.recent_driver_distance,
+
+        "putts_per_hole": performance.recent_putts_per_hole,
+    },
+
+}
+
+    # ---------------------------------------------------------
+    # Build Prompt
+    # ---------------------------------------------------------
+
+    def _build_prompt(
+
+        self,
+
+        context: dict[str, Any],
+
+    ) -> str:
+        """
+        Build the prompt that will be submitted
+        to the language model.
+        """
+
+        statistics = json.dumps(
+
+            context,
+
+            indent=4,
+
+        )
+
+        return f"""
+Write like a PGA professional talking to a golfer after the round.
+
+Use the language you would hear on a driving range or in the clubhouse.
+
+Keep sentences short.
+
+Prefer ordinary golf terms over descriptive or corporate language.
+
+If a touring professional wouldn't say it out loud, don't write it.
+
+Your job is not to explain everything.
+State the performance clearly and let the player draw confidence from the improvement itself.
+
+Your job is to decide what matters most.
+in putt / hole: lower is better
+in driving distance: higher is better
+in greens reached: higher is better
+in GIR: higher is better
+
+Use the language golfers actually use.
+
+Prefer:
+
+• hit more greens
+• create scoring opportunities
+• convert chances
+• lower scores
+• miss fewer greens
+• build on the trend
+• steady
+• improving
+• consistent
+
+Avoid:
+
+• evidence
+• separation
+• right spots
+• scoring territory
+• playable surfaces
+• momentum
+• rhythm
+• collapse
+• pathway
+• leverage
+• efficiency
+• conversion rate
+
+Choose the one insight the player is most likely to remember tomorrow and build the entire briefing around it.
+
+Mention at most one or two statistics, but only if they strengthen your point.
+
+Every sentence should move the story forward. Remove anything that repeats or weakens the main message.
+
+Do not prescribe how the player should achieve the improvement.
+
+Headline:
+• 6–12 words
+• state the dominant observation.
+
+Summary:
+coach's takeaway
+Writing style: Apple
+• Maximum 120 words.
+No fluff.
+No invented mechanics.
+No unnecessary numbers.
+• Read as one continuous narrative.
+• End with exactly one primary focus
+Avoid motivational language.
+follow this pattern: Observation → Impact → Focus
+Prefer simple golf language over descriptive language.
+
+Return ONLY valid JSON.
+
+Do not include markdown.
+
+Do not wrap the response in ```json.
+
+Do not include any text before or after the JSON.
+
+The JSON MUST have exactly this structure:
+
+{{
+    "headline": "",
+    "summary": ""
+}}
+
+Player statistics:
+
+{statistics}
+"""
+
+
+    # ---------------------------------------------------------
+    # Call LLM
+    # ---------------------------------------------------------
+
+    def _call_llm(
+
+        self,
+
+        prompt: str,
+
+    ) -> str:
+        """
+        Submit the prompt to the language model.
+
+        Returns the raw JSON response.
+        """
+
+        response = self._client.responses.create(
+
+            model="gpt-5.4-nano",
+
+            input=prompt,
+
+        )
+
+        return response.output_text
+        
+    # ---------------------------------------------------------
+    # Parse Response
+    # ---------------------------------------------------------
+
+    def _parse_response(
+
+        self,
+
+        response: str,
+
+    ) -> InsightReport:
+        """
+        Convert the JSON returned by the language
+        model into an InsightReport.
+        """
+
+        try:
+
+            data = json.loads(
+
+                response
+
+            )
+
+        except json.JSONDecodeError:
+
+            return self._fallback_report(
+
+                "The AI returned an invalid response."
+
+            )
+
+
+        try:
+
+            return InsightReport(
+
+                headline=data["headline"],
+
+                summary=data["summary"],
+
+            )
+
+        except Exception as error:
+
+            return self._fallback_report(
+
+                str(
+
+                    error
+
+                )
+
+            )
+
+    # ---------------------------------------------------------
+    # Fallback
+    # ---------------------------------------------------------
+
+    def _fallback_report(
+        self,
+        message: str,
+    ) -> InsightReport:
 
         return InsightReport(
 
-            tee_game=
+            headline="Insight unavailable",
 
-                self._tee_game(
+            summary=message,
 
-                    snapshot
-
-                ),
-
-            approach=
-
-                self._approach(
-
-                    snapshot
-
-                ),
-
-            putting=
-
-                self._putting(
-
-                    snapshot
-
-                ),
-
-        )
-    # ---------------------------------------------------------
-    # Tee Game
-    # ---------------------------------------------------------
-
-    def _tee_game(
-
-        self,
-
-        snapshot: PlayerSnapshot,
-
-    ) -> InsightSection:
-
-
-        benchmark = (
-            BENCHMARKS.tee_game
-        )
-
-
-        if snapshot.driver_distance >= benchmark.driver_distance:
-
-            status = "strong"
-
-            assessment = (
-
-                "Your tee game provides a strong foundation for the rest of your game."
-
-            )
-
-            strength = (
-
-                f"Average driver distance is {snapshot.driver_distance:.1f} metres."
-
-            )
-
-            opportunity = (
-
-                "Maintain your driving accuracy while gradually increasing distance."
-
-            )
-
-        else:
-
-            status = "focus"
-
-            assessment = (
-
-                "Increasing driving distance will leave shorter approach shots and create more scoring opportunities."
-
-            )
-
-            strength = (
-
-                f"Average driver distance is {snapshot.driver_distance:.1f} metres."
-
-            )
-
-            opportunity = (
-
-                f"Work towards an average driving distance of {benchmark.driver_distance:.0f} metres."
-
-            )
-
-
-        practice = [
-
-            "15 drivers focusing on centre-face contact.",
-
-            "10 drivers prioritising fairway accuracy.",
-
-            "Finish every swing in balance.",
-
-        ]
-
-
-        return InsightSection(
-
-            status=status,
-
-            assessment=assessment,
-
-            strength=strength,
-
-            opportunity=opportunity,
-
-            practice=practice,
-
-        )
-        
-    # ---------------------------------------------------------
-    # Approach
-    # ---------------------------------------------------------
-
-    def _approach(
-
-        self,
-
-        snapshot: PlayerSnapshot,
-
-    ) -> InsightSection:
-
-
-        benchmark = (
-            BENCHMARKS.approach
-        )
-
-
-        if snapshot.gir >= benchmark.gir:
-
-            status = "strong"
-
-            assessment = (
-
-                "Your approach play consistently creates scoring opportunities."
-
-            )
-
-            strength = (
-
-                f"Greens in regulation average {snapshot.gir:.1f}%."
-
-            )
-
-            opportunity = (
-
-                "Convert more birdie opportunities through consistent distance control."
-
-            )
-
-        else:
-
-            status = "focus"
-
-            assessment = (
-
-                "Approach play offers the greatest opportunity to lower your scores."
-
-            )
-
-            strength = (
-
-                f"Greens in regulation average {snapshot.gir:.1f}%."
-
-            )
-
-            if snapshot.gir_trend > 0:
-
-                opportunity = (
-
-                    f"Continue building towards {benchmark.gir:.0f}% greens in regulation."
-
-                )
-
-            else:
-
-                opportunity = (
-
-                    f"Increase greens in regulation towards {benchmark.gir:.0f}%."
-
-                )
-
-
-        practice = [
-
-            "20 shots with your 7 iron.",
-
-            "20 shots with your 8 iron.",
-
-            "20 shots with your pitching wedge.",
-
-            "Aim for the centre of the green before attacking flags.",
-
-        ]
-
-
-        return InsightSection(
-
-            status=status,
-
-            assessment=assessment,
-
-            strength=strength,
-
-            opportunity=opportunity,
-
-            practice=practice,
-
-        )
-
-
-    # ---------------------------------------------------------
-    # Putting
-    # ---------------------------------------------------------
-
-    def _putting(
-
-        self,
-
-        snapshot: PlayerSnapshot,
-
-    ) -> InsightSection:
-
-
-        benchmark = (
-            BENCHMARKS.putting
-        )
-
-
-        if snapshot.recent_putts <= benchmark.putts:
-
-            status = "strong"
-
-            assessment = (
-
-                "Putting continues to support your scoring."
-
-            )
-
-            strength = (
-
-                f"You average {snapshot.putts:.0f} putts per round."
-
-            )
-
-            opportunity = (
-
-                "Maintain your distance control and short-putt consistency."
-
-            )
-
-        else:
-
-            status = "focus"
-
-            assessment = (
-
-                "Reducing putts per round offers a good opportunity to lower your scores."
-
-            )
-
-            strength = (
-
-                f"You average {snapshot.recent_putts:.1f} putts per round."
-
-            )
-
-            opportunity = (
-
-                f"Work towards an average of {benchmark.putts:.0f} putts per round."
-
-            )
-
-
-        practice = [
-
-            "10 long putts focusing on pace.",
-
-            "20 putts from 2 metres.",
-
-            "Finish every session with 10 consecutive holed short putts.",
-
-        ]
-
-
-        return InsightSection(
-
-            status=status,
-
-            assessment=assessment,
-
-            strength=strength,
-
-            opportunity=opportunity,
-
-            practice=practice,
-
-        )
+    )
