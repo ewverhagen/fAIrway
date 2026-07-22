@@ -11,7 +11,6 @@
 		921AEE6B3007FAB50038BB43 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 921AEE6A3007FAB50038BB43 /* LoginView.swift */; };
 		921AEE6D3008026F0038BB43 /* KeychainService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 921AEE6C3008026F0038BB43 /* KeychainService.swift */; };
 		922A7DCF300FB5D50036A677 /* LastRoundWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 922A7DCE300FB5D50036A677 /* LastRoundWidget.swift */; };
-		922A7DD1300FB5E50036A677 /* LastRoundDetailsWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 922A7DD0300FB5E50036A677 /* LastRoundDetailsWidget.swift */; };
 		922A7DD3300FB5F40036A677 /* LastFiveRoundsWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 922A7DD2300FB5F40036A677 /* LastFiveRoundsWidget.swift */; };
 		922A7DD5300FB6090036A677 /* PerformanceWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 922A7DD4300FB6090036A677 /* PerformanceWidget.swift */; };
 		922A7DD7300FB61B0036A677 /* FocusPointsWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 922A7DD6300FB61B0036A677 /* FocusPointsWidget.swift */; };
@@ -81,7 +80,6 @@
 		921AEE6A3007FAB50038BB43 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
 		921AEE6C3008026F0038BB43 /* KeychainService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainService.swift; sourceTree = "<group>"; };
 		922A7DCE300FB5D50036A677 /* LastRoundWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LastRoundWidget.swift; sourceTree = "<group>"; };
-		922A7DD0300FB5E50036A677 /* LastRoundDetailsWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LastRoundDetailsWidget.swift; sourceTree = "<group>"; };
 		922A7DD2300FB5F40036A677 /* LastFiveRoundsWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LastFiveRoundsWidget.swift; sourceTree = "<group>"; };
 		922A7DD4300FB6090036A677 /* PerformanceWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PerformanceWidget.swift; sourceTree = "<group>"; };
 		922A7DD6300FB61B0036A677 /* FocusPointsWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusPointsWidget.swift; sourceTree = "<group>"; };
@@ -163,7 +161,6 @@
 			children = (
 				922AA18230024E2E0086E326 /* HomeView.swift */,
 				922A7DCE300FB5D50036A677 /* LastRoundWidget.swift */,
-				922A7DD0300FB5E50036A677 /* LastRoundDetailsWidget.swift */,
 				922A7DD2300FB5F40036A677 /* LastFiveRoundsWidget.swift */,
 				922A7DD4300FB6090036A677 /* PerformanceWidget.swift */,
 				922A7DD6300FB61B0036A677 /* FocusPointsWidget.swift */,
@@ -484,7 +481,6 @@
 				922AA16A300249F90086E326 /* MetricRow.swift in Sources */,
 				92094126300CA35A00EFACDC /* ClubExpandableRow.swift in Sources */,
 				922AA1953002A5E10086E326 /* ClubDetailViewLoader.swift in Sources */,
-				922A7DD1300FB5E50036A677 /* LastRoundDetailsWidget.swift in Sources */,
 				922AA17D30024C9F0086E326 /* AppModel.swift in Sources */,
 				922AE5463006AB3A006D89F9 /* PerformanceIndex.swift in Sources */,
 				922AA18130024D4C0086E326 /* NavigationItem.swift in Sources */,

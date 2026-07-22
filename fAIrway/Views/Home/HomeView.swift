@@ -83,16 +83,7 @@ struct HomeView: View {
 
                 // MARK: - Top Row
 
-                HStack(
-                    alignment: .top,
-                    spacing: Design.Layout.cardSpacing
-                ) {
-
-                    LastRoundWidget()
-
-                    LastRoundDetailsWidget()
-
-                }
+                LastRoundWidget()
 
                 // MARK: - Bottom Row
 
@@ -105,9 +96,7 @@ struct HomeView: View {
                         .frame(maxWidth: .infinity)
 
                     PerformanceWidget()
-                        .frame(
-                            maxWidth: .infinity
-                        )
+                        .frame(maxWidth: .infinity)
 
                     FocusPointsWidget()
                         .frame(maxWidth: .infinity)
