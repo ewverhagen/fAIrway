@@ -114,6 +114,10 @@ class ClubDetail:
     std_forward: float
 
     std_lateral: float
+    
+    p50_forward: float
+    
+    p50_lateral: float
 
     p95_forward: float
 

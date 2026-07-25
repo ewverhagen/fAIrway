@@ -755,49 +755,35 @@ class API:
 
         return ClubDetail(
 
-
             name=club,
-
 
             shots_recorded=stats.shots,
 
-
-            average_distance=
-                stats.p50_forward,
-
+            average_distance=stats.p50_forward,
 
             longest_distance=max(
                 distances
             ),
 
-
             shortest_distance=min(
                 distances
             ),
 
+            average_forward=stats.average_forward,
 
-            average_forward=
-                stats.average_forward,
+            average_lateral=stats.average_lateral,
 
+            std_forward=stats.std_forward,
 
-            average_lateral=
-                stats.average_lateral,
+            std_lateral=stats.std_lateral,
 
+            p50_forward=stats.p50_forward,
 
-            std_forward=
-                stats.std_forward,
+            p50_lateral=stats.p50_lateral,
 
-
-            std_lateral=
-                stats.std_lateral,
-
-
-            p95_forward=
-                stats.p95_forward,
-
-
-            p95_lateral=
-                stats.p95_lateral
+            p95_forward=stats.p95_forward,
+    
+            p95_lateral=stats.p95_lateral
 
         )
 

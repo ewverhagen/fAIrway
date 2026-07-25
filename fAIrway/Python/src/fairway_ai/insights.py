@@ -214,7 +214,7 @@ class InsightsAnalyzer:
         )
 
         return f"""
-Write like a PGA professional talking to a golfer after the round.
+Write like a PGA professional talking to a golfer with a 21 handicap after the round.
 
 Use the language you would hear on a driving range or in the clubhouse.
 
@@ -228,12 +228,10 @@ Your job is not to explain everything.
 State the performance clearly and let the player draw confidence from the improvement itself.
 
 Your job is to decide what matters most.
-in putt / hole: lower is better
-in driving distance: higher is better
-in greens reached: higher is better
-in GIR: higher is better
 
 Use the language golfers actually use.
+
+Do not infer unmeasured events such as scrambling, recovery shots, birdie chances, par saves, club selection, or swing quality.
 
 Prefer:
 
@@ -268,7 +266,7 @@ Mention at most one or two statistics, but only if they strengthen your point.
 
 Every sentence should move the story forward. Remove anything that repeats or weakens the main message.
 
-Do not prescribe how the player should achieve the improvement.
+Explain why the performance matters, not how it happened.
 
 Headline:
 • 6–12 words
@@ -282,10 +280,11 @@ No fluff.
 No invented mechanics.
 No unnecessary numbers.
 • Read as one continuous narrative.
-• End with exactly one primary focus
+End with one performance focus stated in one short sentence.
 Avoid motivational language.
 follow this pattern: Observation → Impact → Focus
 Prefer simple golf language over descriptive language.
+Do not explain improvements by attributing them to other parts of the game unless those are directly measured.
 
 Return ONLY valid JSON.
 

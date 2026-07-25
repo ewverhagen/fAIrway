@@ -261,39 +261,45 @@ final class PythonDataService: DataService {
             )
             
             return ClubDetail(
-                
+
                 name: response.name,
-                
+
                 shotsRecorded:
                     response.shotsRecorded,
-                
+
                 averageDistance:
                     response.averageDistance,
-                
+
                 longestDistance:
                     response.longestDistance,
-                
+
                 shortestDistance:
                     response.shortestDistance,
-                
+
                 averageForward:
                     response.averageForward,
-                
+
                 averageLateral:
                     response.averageLateral,
-                
+
                 standardDeviationForward:
                     response.stdForward,
-                
+
                 standardDeviationLateral:
                     response.stdLateral,
-                
+
+                p50Forward:
+                    response.p50Forward,
+
+                p50Lateral:
+                    response.p50Lateral,
+
                 p95Forward:
                     response.p95Forward,
-                
+
                 p95Lateral:
                     response.p95Lateral
-                
+
             )
             
         } catch {
@@ -320,6 +326,10 @@ final class PythonDataService: DataService {
                 standardDeviationForward: 0,
                 
                 standardDeviationLateral: 0,
+                
+                p50Forward: 0,
+                
+                p50Lateral: 0,
                 
                 p95Forward: 0,
                 
@@ -817,43 +827,48 @@ final class PythonDataService: DataService {
     // MARK: - Club Detail
     
     private struct ClubDetailResponse: Codable {
-        
+
         let name: String
-        
+
         let shotsRecorded: Int
-        
+
         let averageDistance: Double
         let longestDistance: Double
         let shortestDistance: Double
-        
+
         let averageForward: Double
         let averageLateral: Double
-        
+
         let stdForward: Double
         let stdLateral: Double
-        
+
+        let p50Forward: Double
+        let p50Lateral: Double
+
         let p95Forward: Double
         let p95Lateral: Double
         
         enum CodingKeys: String, CodingKey {
-            
+
             case name
-            
+
             case shotsRecorded = "shots_recorded"
-            
+
             case averageDistance = "average_distance"
             case longestDistance = "longest_distance"
             case shortestDistance = "shortest_distance"
-            
+
             case averageForward = "average_forward"
             case averageLateral = "average_lateral"
-            
+
             case stdForward = "std_forward"
             case stdLateral = "std_lateral"
-            
+
+            case p50Forward = "p50_forward"
+            case p50Lateral = "p50_lateral"
+
             case p95Forward = "p95_forward"
             case p95Lateral = "p95_lateral"
-            
         }
         
     }
