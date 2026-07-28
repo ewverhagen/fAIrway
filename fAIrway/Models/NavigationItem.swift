@@ -7,6 +7,7 @@ enum NavigationItem: String, CaseIterable, Identifiable {
     case clubs
     case performance
     case insights
+    case courses
 
     var id: String {
         rawValue

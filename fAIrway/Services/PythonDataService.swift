@@ -298,7 +298,10 @@ final class PythonDataService: DataService {
                     response.p95Forward,
 
                 p95Lateral:
-                    response.p95Lateral
+                    response.p95Lateral,
+
+                correlationForwardLateral:
+                    response.correlationForwardLateral
 
             )
             
@@ -333,7 +336,9 @@ final class PythonDataService: DataService {
                 
                 p95Forward: 0,
                 
-                p95Lateral: 0
+                p95Lateral: 0,
+
+                correlationForwardLateral: 0
                 
             )
             
@@ -402,6 +407,9 @@ final class PythonDataService: DataService {
                         
                         id:
                             $0.id,
+
+                        roundID:
+                            id,
                         
                         hole:
                             Int(
@@ -417,7 +425,19 @@ final class PythonDataService: DataService {
                             ) ?? 0,
                         
                         good:
-                            $0.good == "1"
+                            $0.good == "1",
+
+                        latStart:
+                            $0.latStart,
+
+                        lonStart:
+                            $0.lonStart,
+
+                        latEnd:
+                            $0.latEnd,
+
+                        lonEnd:
+                            $0.lonEnd
                         
                     )
                     
@@ -847,6 +867,8 @@ final class PythonDataService: DataService {
 
         let p95Forward: Double
         let p95Lateral: Double
+
+        let correlationForwardLateral: Double
         
         enum CodingKeys: String, CodingKey {
 
@@ -869,6 +891,8 @@ final class PythonDataService: DataService {
 
             case p95Forward = "p95_forward"
             case p95Lateral = "p95_lateral"
+
+            case correlationForwardLateral = "correlation_forward_lateral"
         }
         
     }
@@ -911,6 +935,15 @@ final class PythonDataService: DataService {
         let distance: String
         let holeNum: String
         let good: String
+
+        // GPS coordinates for this shot's start/end, as recorded by
+        // Golf4Watch. Decoded leniently (numeric or numeric-as-string, same
+        // defensive approach as the other fields above) since the round-detail
+        // command passes these through from the raw parsed HTML mostly as-is.
+        let latStart: Double
+        let lonStart: Double
+        let latEnd: Double
+        let lonEnd: Double
         
         enum CodingKeys: String, CodingKey {
             
@@ -919,6 +952,10 @@ final class PythonDataService: DataService {
             case distance
             case holeNum
             case good
+            case latStart = "lat_start"
+            case lonStart = "lon_start"
+            case latEnd = "lat_end"
+            case lonEnd = "lon_end"
             
         }
         
@@ -960,7 +997,29 @@ final class PythonDataService: DataService {
                     forKey: .good
                 )
             ) ?? "0"
+
+            latStart = Self.decodeFlexibleDouble(container, .latStart)
+            lonStart = Self.decodeFlexibleDouble(container, .lonStart)
+            latEnd = Self.decodeFlexibleDouble(container, .latEnd)
+            lonEnd = Self.decodeFlexibleDouble(container, .lonEnd)
             
+        }
+
+        private static func decodeFlexibleDouble(
+            _ container: KeyedDecodingContainer<CodingKeys>,
+            _ key: CodingKeys
+        ) -> Double {
+
+            if let value = try? container.decode(Double.self, forKey: key) {
+                return value
+            }
+
+            if let text = try? container.decode(String.self, forKey: key),
+               let value = Double(text) {
+                return value
+            }
+
+            return 0
         }
         
     }
@@ -1069,3 +1128,5 @@ final class PythonDataService: DataService {
     }
     
 }
+
+

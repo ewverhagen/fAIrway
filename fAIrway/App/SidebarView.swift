@@ -36,6 +36,9 @@ struct SidebarView: View {
                 .tag(
                     NavigationItem.rounds
                 )
+                
+                Label("Courses", systemImage: "map")
+                    .tag(NavigationItem.courses)
 
 
                 Label(

@@ -58,6 +58,54 @@ class ClubStats:
     p95_lateral: float
     p99_lateral: float
 
+    # Pearson correlation coefficient between a shot's forward distance
+    # and its lateral miss, in [-1, 1]. Exploration (see git history / PR
+    # discussion) found this correlation real and stable enough to act on
+    # for Driver and 5 Wood specifically — largest samples, clearest
+    # signal — but too weak or too small-sample for the rest of the bag.
+    # The app uses this to draw a rotated (rather than axis-aligned)
+    # dispersion ellipse for just those two clubs.
+    correlation_forward_lateral: float
+
+
+def _pearson_correlation(
+    x: list[float],
+    y: list[float],
+) -> float:
+    """
+    Pearson correlation coefficient between two equal-length samples.
+
+    Written by hand rather than using `statistics.correlation` since that
+    was only added in Python 3.10, and this needs to run on 3.9. Returns
+    0.0 for fewer than two points or zero variance in either series (e.g.
+    a club with only one recorded shot) rather than raising, since a
+    club's dispersion chart should still render even without a
+    meaningful correlation to report.
+    """
+
+    n = len(x)
+
+    if n < 2 or len(y) != n:
+
+        return 0.0
+
+    mean_x = mean(x)
+    mean_y = mean(y)
+
+    covariance = sum(
+        (xi - mean_x) * (yi - mean_y)
+        for xi, yi in zip(x, y)
+    ) / (n - 1)
+
+    std_x = stdev(x)
+    std_y = stdev(y)
+
+    if std_x == 0 or std_y == 0:
+
+        return 0.0
+
+    return covariance / (std_x * std_y)
+
 
 class ClubAnalyzer:
     """
@@ -323,6 +371,21 @@ class ClubAnalyzer:
             std_lateral = 0
 
 
+        #
+        # Pearson correlation between forward and lateral miss. Used by
+        # the app to build a rotated dispersion ellipse for Driver and
+        # 5 Wood specifically — the two clubs where exploration showed a
+        # correlation both strong and stable enough to be worth modelling
+        # (see the comment on `ClubStats.correlation_forward_lateral`).
+        # Computed for every club regardless, since it's cheap and the set
+        # of clubs worth rotating could reasonably change later.
+        #
+
+        correlation = _pearson_correlation(
+            forward,
+            lateral,
+        )
+
         return ClubStats(
 
             club=club,
@@ -363,4 +426,7 @@ class ClubAnalyzer:
 
             p99_lateral=q_lateral[98],
 
+            correlation_forward_lateral=correlation,
+
         )
+

@@ -3,11 +3,42 @@ import Combine
 
 @MainActor
 final class AppModel: ObservableObject {
+
+    /// Fetches (off the main actor) every round not already in
+    /// `roundDetailCache` — from the in-memory cache seeded at launch from
+    /// disk, or from a prior fetch this session — and persists the result.
+    /// Unlike the old version, this never wipes the existing cache first,
+    /// since a completed round's detail never changes; only newly-synced
+    /// rounds need fetching.
+    @MainActor
+    func preloadRoundDetails() async {
+
+        for round in rounds where roundDetailCache[round.id] == nil {
+
+            let detail = await Task.detached { [dataService] in
+
+                dataService.getRoundDetail(id: round.id)
+
+            }.value
+
+            roundDetailCache[round.id] = detail
+
+        }
+
+        persistRoundDetailCache()
+
+    }
     
     // MARK: - Services
     
     private let dataService: DataService
     private var clubDetailCache: [String: ClubDetail] = [:]
+
+    /// Round details are expensive to fetch (each is a `bridge.py`
+    /// subprocess call) but never change once a round is complete, so they
+    /// are cached both in memory for this session and on disk across
+    /// launches — see `RoundDetailDiskCache` below.
+    private var roundDetailCache: [String: RoundDetail] = [:]
     
     // MARK: - Published State
     
@@ -45,7 +76,12 @@ final class AppModel: ObservableObject {
     ) {
         
         self.dataService = dataService
-        
+
+        // Warm the in-memory cache from disk immediately, so any round
+        // already fetched in a previous launch is instant this time —
+        // no Python subprocess call needed for it at all.
+        roundDetailCache = RoundDetailDiskCache.load()
+
         //
         // Empty models.
         // The window appears immediately.
@@ -219,6 +255,16 @@ final class AppModel: ObservableObject {
         }
         
         isLoading = false
+
+        // Fill in any rounds not already cached (new since last launch, or
+        // this is the very first launch) without blocking the UI — once
+        // this finishes, every hole/shot-map view for any course is an
+        // instant cache hit instead of a Python subprocess call.
+        Task.detached(priority: .utility) { [weak self] in
+
+            await self?.preloadRoundDetails()
+
+        }
         
     }
     
@@ -244,15 +290,142 @@ final class AppModel: ObservableObject {
     }
     
     // MARK: - Round Detail
-    
-    func roundDetail(
+
+    private func loadRoundDetail(
         for id: String
     ) -> RoundDetail {
-        
+
         dataService.getRoundDetail(
             id: id
         )
-        
+
+    }
+    // MARK: - Cached Round Detail
+
+    func roundDetail(
+        for id: String
+    ) -> RoundDetail {
+
+        if let cached = roundDetailCache[id] {
+
+            return cached
+
+        }
+
+        let detail = loadRoundDetail(
+            for: id
+        )
+
+        roundDetailCache[id] = detail
+
+        persistRoundDetailCache()
+
+        return detail
+
+    }
+
+    /// Writes the current round detail cache to disk in the background.
+    /// Cheap to call often — the write happens off the main actor and the
+    /// UI never waits on it.
+    private func persistRoundDetailCache() {
+
+        let snapshot = roundDetailCache
+
+        Task.detached(priority: .utility) {
+
+            RoundDetailDiskCache.save(snapshot)
+
+        }
+
+    }
+    
+    // MARK: Courses
+    var courses: [Course] {
+
+        let grouped = Dictionary(
+            grouping: rounds,
+            by: \.course
+        )
+
+        return grouped
+            .map { name, rounds in
+
+                Course(
+                    name: name,
+                    roundsPlayed: rounds.count
+                )
+
+            }
+            .sorted {
+                $0.name < $1.name
+            }
+
+    }
+    func shots(
+        course: String,
+        hole: Int
+    ) -> [ShotDetail] {
+
+        rounds
+            .filter { $0.course == course }
+            .flatMap { round in
+                roundDetail(for: round.id).shots
+            }
+            .filter { shot in
+                shot.hole == hole
+            }
+
+    }
+
+    /// Async, off-main-actor equivalent of `shots(course:hole:)`.
+    ///
+    /// The synchronous version above calls into `PythonEngine`, which
+    /// blocks on a subprocess for every round not yet in
+    /// `roundDetailCache`. Calling that directly from a view's `body` (as
+    /// opposed to `.task`) reruns it on every SwiftUI re-render and mutates
+    /// `roundDetailCache` mid-render, which SwiftUI does not tolerate — it
+    /// manifests as "Publishing changes from within view updates" warnings,
+    /// AttributeGraph cycles, and, compounded with any view that also does
+    /// its own layout (e.g. a MapKit `NSViewRepresentable`), can blow past
+    /// AppKit's internal constraint-update budget and crash. Views that need
+    /// this data should call this async version from `.task(id:)` instead.
+    func shotsAsync(
+        course: String,
+        hole: Int
+    ) async -> [ShotDetail] {
+
+        var results: [ShotDetail] = []
+
+        for round in rounds where round.course == course {
+
+            let detail: RoundDetail
+
+            if let cached = roundDetailCache[round.id] {
+
+                detail = cached
+
+            } else {
+
+                detail = await Task.detached { [dataService] in
+
+                    dataService.getRoundDetail(id: round.id)
+
+                }.value
+
+                roundDetailCache[round.id] = detail
+
+                persistRoundDetailCache()
+
+            }
+
+            results.append(
+                contentsOf: detail.shots.filter { $0.hole == hole }
+            )
+
+        }
+
+        return results
+
     }
     
     // MARK: - Performance
@@ -296,13 +469,25 @@ final class AppModel: ObservableObject {
 
         if let latest = value.first {
 
-            let detail = await Task.detached {
+            let detail: RoundDetail
 
-                self.dataService.getRoundDetail(
-                    id: latest.id
-                )
+            if let cached = roundDetailCache[latest.id] {
 
-            }.value
+                detail = cached
+
+            } else {
+
+                detail = await Task.detached { [dataService] in
+
+                    dataService.getRoundDetail(id: latest.id)
+
+                }.value
+
+                roundDetailCache[latest.id] = detail
+
+                persistRoundDetailCache()
+
+            }
 
             lastRoundDetail = detail
 
@@ -436,3 +621,4 @@ final class AppModel: ObservableObject {
 
     }
 }
+

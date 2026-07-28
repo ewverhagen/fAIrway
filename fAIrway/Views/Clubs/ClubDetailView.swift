@@ -103,7 +103,7 @@ private extension ClubDetailView {
             club: club
         )
         .frame(maxWidth: .infinity)
-        .aspectRatio(1, contentMode: .fit)
+        .frame(height: 400)
         .padding(Design.Card.padding)
         .background(Design.Color.cardBackground)
         .clipShape(

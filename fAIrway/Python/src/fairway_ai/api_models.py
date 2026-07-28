@@ -122,7 +122,9 @@ class ClubDetail:
     p95_forward: float
 
     p95_lateral: float
-    
+
+    correlation_forward_lateral: float
+
 # ----------------------------------------------------------------------
 # Performance
 # ----------------------------------------------------------------------

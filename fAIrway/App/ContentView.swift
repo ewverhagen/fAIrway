@@ -27,6 +27,10 @@ struct ContentView: View {
             case .rounds:
 
                 RoundsView()
+                
+            case .courses:
+                
+                CoursesView()
 
             case .clubs:
 

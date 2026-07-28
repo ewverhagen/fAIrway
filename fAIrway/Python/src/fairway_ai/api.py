@@ -783,7 +783,9 @@ class API:
 
             p95_forward=stats.p95_forward,
     
-            p95_lateral=stats.p95_lateral
+            p95_lateral=stats.p95_lateral,
+
+            correlation_forward_lateral=stats.correlation_forward_lateral
 
         )
 
@@ -905,3 +907,4 @@ class API:
             },
 
         }
+

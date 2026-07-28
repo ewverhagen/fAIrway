@@ -21,6 +21,11 @@ struct ClubDetail {
 
     let p95Forward: Double
     let p95Lateral: Double
+
+    /// Pearson correlation between forward distance and lateral miss, in
+    /// [-1, 1]. Only meaningfully non-zero, and only used, for Driver and
+    /// 5 Wood — see `DispersionView`. Everything else stays axis-aligned.
+    let correlationForwardLateral: Double
 }
 
 // MARK: - Display Helpers
@@ -88,3 +93,4 @@ extension ClubDetail {
     }
 
 }
+

@@ -1,7 +1,7 @@
 import Foundation
 
 
-struct RoundDetail {
+struct RoundDetail: Codable {
 
     let score: Int
     let par: Int
@@ -31,7 +31,7 @@ enum FairwayHit: String, Codable {
 
 }
 
-struct HoleDetail: Identifiable {
+struct HoleDetail: Identifiable, Codable {
 
     let id = UUID()
 
@@ -54,14 +54,26 @@ struct HoleDetail: Identifiable {
 
 // MARK: - Shot Detail
 
-struct ShotDetail: Identifiable {
+struct ShotDetail: Identifiable, Codable {
 
     let id: Int
+
+    /// The round this shot belongs to. Needed because `AppModel.shots(course:
+    /// hole:)` aggregates shots for a hole across every round played on a
+    /// course — without this, there'd be no way to tell where one round's
+    /// shots end and the next begins.
+    let roundID: String
 
     let hole: Int
     let club: String
     let distance: Int
     let good: Bool
+
+    // Raw GPS as recorded by Golf4Watch — start/end of this shot.
+    let latStart: Double
+    let lonStart: Double
+    let latEnd: Double
+    let lonEnd: Double
 
 }
 
@@ -329,4 +341,6 @@ extension HoleDetail {
     }
 
 }
+
+
 
