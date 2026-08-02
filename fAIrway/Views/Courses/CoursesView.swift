@@ -17,6 +17,12 @@ struct CoursesView: View {
 
     var body: some View {
 
+        if !appModel.hasSyncedData {
+
+            NoDataView()
+
+        } else {
+
         ScrollView {
 
             VStack(
@@ -114,6 +120,8 @@ struct CoursesView: View {
 
         }
 
+        }
+
     }
 
 }
@@ -127,3 +135,4 @@ struct CoursesView_Previews: PreviewProvider {
     }
 
 }
+

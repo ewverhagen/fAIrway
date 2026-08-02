@@ -11,6 +11,12 @@ struct Performance: View {
 
     var body: some View {
 
+        if !appModel.hasSyncedData {
+
+            NoDataView()
+
+        } else {
+
         ScrollView {
 
             VStack(
@@ -297,6 +303,8 @@ struct Performance: View {
             )
         )
 
+        }
+
     }
 
     // MARK: - Trend Row
@@ -354,3 +362,4 @@ struct Performance_Previews: PreviewProvider {
     }
 
 }
+

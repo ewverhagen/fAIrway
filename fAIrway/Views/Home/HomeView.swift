@@ -7,6 +7,12 @@ struct HomeView: View {
 
     var body: some View {
 
+        if !appModel.hasSyncedData {
+
+            NoDataView()
+
+        } else {
+
         ScrollView {
 
             VStack(
@@ -33,7 +39,7 @@ struct HomeView: View {
                             )
 
                         Text(
-                            "Handicap 20.9 • \(appModel.dashboard.roundsPlayedText) Rounds"
+                            "Handicap \(appModel.dashboard.handicapText) • \(appModel.dashboard.roundsPlayedText) Rounds"
                         )
                         .font(Design.Font.headerInfo)
                         .foregroundColor(
@@ -109,6 +115,8 @@ struct HomeView: View {
             )
         )
 
+        }
+
     }
 
 }
@@ -125,3 +133,4 @@ struct HomeView_Previews: PreviewProvider {
     }
 
 }
+

@@ -20,6 +20,7 @@ from .repository import Repository
 from .schema import create_schema
 
 from .club import ClubAnalyzer
+from .handicap import HandicapAnalyzer
 from .html_round import HTMLRoundParser
 
 from .performance import PerformanceAnalyzer
@@ -59,6 +60,10 @@ class API:
 
 
         self.club_analyzer = ClubAnalyzer(
+            repository
+        )
+
+        self.handicap_analyzer = HandicapAnalyzer(
             repository
         )
 
@@ -117,7 +122,7 @@ class API:
 
         return Dashboard(
 
-            handicap=0.0,
+            handicap=self.handicap_analyzer.analyze().index,
 
             rounds_played=len(
                 rounds
@@ -907,4 +912,5 @@ class API:
             },
 
         }
+
 

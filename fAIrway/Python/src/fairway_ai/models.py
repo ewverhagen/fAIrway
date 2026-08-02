@@ -95,17 +95,3 @@ class ShotWithRound:
 
     score: int
 
-
-
-@dataclass
-class NormalizedShot:
-
-    club: str
-
-    forward: float
-
-    lateral: float
-
-    distance: float
-
-    good: bool

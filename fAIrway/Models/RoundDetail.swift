@@ -42,6 +42,22 @@ struct HoleDetail: Identifiable, Codable {
 
     var fairway: FairwayHit = .none
 
+    // `id` is deliberately left out here — it's just a fresh identifier
+    // for SwiftUI's `ForEach`, not data that needs to survive a round trip
+    // through `RoundDetailDiskCache`. Without this, Swift's synthesized
+    // Codable still works (a `let` with a default value is silently
+    // skipped on decode either way), but warns about it; naming the keys
+    // explicitly says the same thing on purpose instead of by accident.
+    enum CodingKeys: String, CodingKey {
+
+        case hole
+        case par
+        case score
+        case putts
+        case fairway
+
+    }
+
     var tracksFairway: Bool {
 
         par == 4 || par == 5
@@ -341,6 +357,7 @@ extension HoleDetail {
     }
 
 }
+
 
 
 

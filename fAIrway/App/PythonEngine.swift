@@ -6,6 +6,43 @@ final class PythonEngine {
 
     private init() {}
 
+    /// Whether at least one round's HTML has ever been downloaded via
+    /// `sync`. Several commands (`rounds`, `performance`, `performance-index`,
+    /// `insight`, `insights`, `round-detail`) re-parse a round's saved HTML
+    /// on every call rather than reading pre-computed data, so on a fresh
+    /// install — or a fresh Debug build, whose bundled `Resources` don't
+    /// carry over any previously-downloaded HTML — those calls fail
+    /// outright with a `FileNotFoundError` until a sync has actually run.
+    ///
+    /// This is a plain filesystem check, not a Python call: it just looks
+    /// at whether `data/html` (a sibling of `bridge.py` in the bundle,
+    /// matching `BASE_DIR` in `bridge.py` itself) has anything in it.
+    var hasDownloadedRounds: Bool {
+
+        guard let bridgeURL = Bundle.main.url(
+            forResource: "bridge",
+            withExtension: "py"
+        ) else {
+            return false
+        }
+
+        let htmlFolder = bridgeURL
+            .deletingLastPathComponent()
+            .appendingPathComponent("data/html")
+
+        guard let contents = try? FileManager.default.contentsOfDirectory(
+            at: htmlFolder,
+            includingPropertiesForKeys: nil
+        ) else {
+            return false
+        }
+
+        return contents.contains {
+            $0.pathExtension.lowercased() == "html"
+        }
+
+    }
+
     func execute(command: String) throws -> Data {
 
         let process = Process()
@@ -125,3 +162,4 @@ enum PythonError: LocalizedError {
         }
     }
 }
+

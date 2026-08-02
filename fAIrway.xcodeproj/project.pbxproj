@@ -40,7 +40,6 @@
 		922AA1853002522E0086E326 /* RoundRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 922AA1843002522E0086E326 /* RoundRow.swift */; };
 		922AA1873002527C0086E326 /* RoundsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 922AA1863002527C0086E326 /* RoundsView.swift */; };
 		922AA189300252FF0086E326 /* RoundDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 922AA188300252FF0086E326 /* RoundDetailView.swift */; };
-		922AA18B30025FA70086E326 /* ClubRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 922AA18A30025FA70086E326 /* ClubRow.swift */; };
 		922AA18D30025FE80086E326 /* ClubDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 922AA18C30025FE80086E326 /* ClubDetailView.swift */; };
 		922AA18F300260300086E326 /* ClubsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 922AA18E300260300086E326 /* ClubsView.swift */; };
 		922AA19130026C420086E326 /* PythonEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 922AA19030026C420086E326 /* PythonEngine.swift */; };
@@ -60,6 +59,7 @@
 		92AE4A793003BF18004172AD /* PerformanceData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92AE4A783003BF18004172AD /* PerformanceData.swift */; };
 		92AE4A7B300433F9004172AD /* ComparisonRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92AE4A7A300433F9004172AD /* ComparisonRow.swift */; };
 		92D41E723009470400E64655 /* FairWayStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92D41E713009470400E64655 /* FairWayStorage.swift */; };
+		92D8E476301FACBC005F4A4B /* NoDataView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92D8E475301FACBC005F4A4B /* NoDataView.swift */; };
 		92E66B333011306600C48EBF /* ExecutiveSummaryWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92E66B323011306600C48EBF /* ExecutiveSummaryWidget.swift */; };
 		92E66B35301141A200C48EBF /* InsightReport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92E66B34301141A200C48EBF /* InsightReport.swift */; };
 		92FEDEC83017558F002149EB /* CoursesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92FEDEC73017558F002149EB /* CoursesView.swift */; };
@@ -122,7 +122,6 @@
 		922AA1843002522E0086E326 /* RoundRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoundRow.swift; sourceTree = "<group>"; };
 		922AA1863002527C0086E326 /* RoundsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoundsView.swift; sourceTree = "<group>"; };
 		922AA188300252FF0086E326 /* RoundDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoundDetailView.swift; sourceTree = "<group>"; };
-		922AA18A30025FA70086E326 /* ClubRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClubRow.swift; sourceTree = "<group>"; };
 		922AA18C30025FE80086E326 /* ClubDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClubDetailView.swift; sourceTree = "<group>"; };
 		922AA18E300260300086E326 /* ClubsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClubsView.swift; sourceTree = "<group>"; };
 		922AA19030026C420086E326 /* PythonEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PythonEngine.swift; sourceTree = "<group>"; };
@@ -142,6 +141,7 @@
 		92AE4A783003BF18004172AD /* PerformanceData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PerformanceData.swift; sourceTree = "<group>"; };
 		92AE4A7A300433F9004172AD /* ComparisonRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComparisonRow.swift; sourceTree = "<group>"; };
 		92D41E713009470400E64655 /* FairWayStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FairWayStorage.swift; sourceTree = "<group>"; };
+		92D8E475301FACBC005F4A4B /* NoDataView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = NoDataView.swift; sourceTree = "<group>"; };
 		92E66B323011306600C48EBF /* ExecutiveSummaryWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExecutiveSummaryWidget.swift; sourceTree = "<group>"; };
 		92E66B34301141A200C48EBF /* InsightReport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsightReport.swift; sourceTree = "<group>"; };
 		92FEDEC73017558F002149EB /* CoursesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoursesView.swift; sourceTree = "<group>"; };
@@ -287,7 +287,6 @@
 				922AA169300249F90086E326 /* MetricRow.swift */,
 				922AA16B30024A4B0086E326 /* PrimaryButton.swift */,
 				922AA1843002522E0086E326 /* RoundRow.swift */,
-				922AA18A30025FA70086E326 /* ClubRow.swift */,
 				92AE4A7A300433F9004172AD /* ComparisonRow.swift */,
 				92D41E713009470400E64655 /* FairWayStorage.swift */,
 			);
@@ -330,6 +329,7 @@
 		922AA17B30024C650086E326 /* App */ = {
 			isa = PBXGroup;
 			children = (
+				92D8E475301FACBC005F4A4B /* NoDataView.swift */,
 				922AA129300248650086E326 /* fAIrwayApp.swift */,
 				922AA12B300248650086E326 /* ContentView.swift */,
 				922AA17C30024C9F0086E326 /* AppModel.swift */,
@@ -518,6 +518,7 @@
 				925EB8763004C03800B69D96 /* ComparisonHeader.swift in Sources */,
 				92E66B35301141A200C48EBF /* InsightReport.swift in Sources */,
 				921AEE6B3007FAB50038BB43 /* LoginView.swift in Sources */,
+				92D8E476301FACBC005F4A4B /* NoDataView.swift in Sources */,
 				922AA12C300248650086E326 /* ContentView.swift in Sources */,
 				928B82173014934F00177E4B /* DispersionView.swift in Sources */,
 				922AA17630024B5E0086E326 /* ClubDetail.swift in Sources */,
@@ -548,7 +549,6 @@
 				922AA17F30024CE70086E326 /* SidebarView.swift in Sources */,
 				922AA17030024AC60086E326 /* RoundSummary.swift in Sources */,
 				922A7DCF300FB5D50036A677 /* LastRoundWidget.swift in Sources */,
-				922AA18B30025FA70086E326 /* ClubRow.swift in Sources */,
 				922AA18D30025FE80086E326 /* ClubDetailView.swift in Sources */,
 				922A7DD3300FB5F40036A677 /* LastFiveRoundsWidget.swift in Sources */,
 				925EB87A3004F76700B69D96 /* InsightsData.swift in Sources */,

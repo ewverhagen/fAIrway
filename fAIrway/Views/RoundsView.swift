@@ -27,6 +27,12 @@ struct RoundsView: View {
 
     var body: some View {
 
+        if !appModel.hasSyncedData {
+
+            NoDataView()
+
+        } else {
+
         NavigationStack {
 
             VStack(
@@ -95,6 +101,8 @@ struct RoundsView: View {
             .navigationTitle(
                 "Rounds"
             )
+
+        }
 
         }
 
@@ -172,3 +180,4 @@ struct RoundsView_Previews: PreviewProvider {
     }
 
 }
+

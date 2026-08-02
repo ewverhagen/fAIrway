@@ -44,7 +44,7 @@ final class PythonDataService: DataService {
             
             return Dashboard(
                 
-                handicap: 0,
+                handicap: nil,
                 
                 lastRoundScore: 0,
                 
@@ -699,42 +699,36 @@ final class PythonDataService: DataService {
     func sync(
         email: String,
         password: String
-    ) {
+    ) throws {
 
-        do {
+        let data = try engine.execute(
 
-            let data = try engine.execute(
+            command:
+                #"sync "\#(email)" "\#(password)""#
 
-                command:
-                    #"sync "\#(email)" "\#(password)""#
+        )
 
-            )
+        // Still useful in the Xcode console during development, but no
+        // longer the only place a failure is visible — see AppModel.sync,
+        // which now actually surfaces the thrown error to the user.
+        print(
 
-            print(
+            String(
 
-                String(
+                data: data,
 
-                    data: data,
+                encoding: .utf8
 
-                    encoding: .utf8
+            ) ?? ""
 
-                ) ?? ""
-
-            )
-
-        } catch {
-
-            print("SYNC ERROR")
-            print(error)
-
-        }
+        )
 
     }
     // MARK: - JSON Models
     
     private struct DashboardResponse: Codable {
         
-        let handicap: Double
+        let handicap: Double?
         let roundsPlayed: Int
         let totalShots: Int
         let averageScore: Double
@@ -1128,5 +1122,6 @@ final class PythonDataService: DataService {
     }
     
 }
+
 
 

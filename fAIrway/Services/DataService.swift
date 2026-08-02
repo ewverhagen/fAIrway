@@ -44,6 +44,7 @@ protocol DataService {
     func sync(
         email: String,
         password: String
-    )
+    ) throws
 
 }
+

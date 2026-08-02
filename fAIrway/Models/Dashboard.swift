@@ -2,7 +2,11 @@ import Foundation
 
 struct Dashboard {
 
-    let handicap: Double
+    /// nil when there isn't enough round history yet to estimate one —
+    /// see `HandicapAnalyzer` on the Python side. A real, computed,
+    /// unofficial estimate otherwise (not the hardcoded placeholder
+    /// this used to be).
+    let handicap: Double?
     let lastRoundScore: Int
     let lastCourse: String
     let roundsPlayed: Int
@@ -16,7 +20,13 @@ struct Dashboard {
 extension Dashboard {
 
     var handicapText: String {
-        String(format: "%.1f", handicap)
+
+        guard let handicap else {
+            return "—"
+        }
+
+        return String(format: "%.1f", handicap)
+
     }
 
     var lastRoundScoreText: String {
@@ -41,3 +51,4 @@ extension Dashboard {
     }
 
 }
+

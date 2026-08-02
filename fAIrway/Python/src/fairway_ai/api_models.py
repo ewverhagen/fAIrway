@@ -20,7 +20,7 @@ from dataclasses import dataclass, field
 @dataclass
 class Dashboard:
 
-    handicap: float
+    handicap: float | None
 
     rounds_played: int
 
@@ -183,3 +183,4 @@ class Rounds:
 class Clubs:
 
     items: list[Club] = field(default_factory=list)
+

@@ -20,6 +20,7 @@ from typing import Any
 
 import json
 
+from fairway_ai.handicap import HandicapAnalyzer
 from fairway_ai.performance import PerformanceAnalyzer
 from fairway_ai.repository import Repository
 
@@ -58,7 +59,14 @@ class InsightsAnalyzer:
 
         )
 
+        self._handicap = HandicapAnalyzer(
+
+            repository
+
+        )
+
         self._client = OpenAI()
+
     # ---------------------------------------------------------
     # Analyze
     # ---------------------------------------------------------
@@ -87,12 +95,20 @@ class InsightsAnalyzer:
 
         )
 
+        handicap = (
+
+            self._handicap.analyze()
+
+        )
+
 
         context = (
 
             self._build_context(
 
-                performance
+                performance,
+
+                handicap,
 
             )
 
@@ -103,7 +119,9 @@ class InsightsAnalyzer:
 
             self._build_prompt(
 
-                context
+                context,
+
+                handicap,
 
             )
 
@@ -142,6 +160,8 @@ class InsightsAnalyzer:
 
         performance,
 
+        handicap,
+
     ) -> dict[str, Any]:
         """
         Build the performance context that will be
@@ -156,7 +176,11 @@ class InsightsAnalyzer:
 
         "player": {
 
-            "handicap": 20.9,
+            # None when there isn't enough rated round history yet to
+            # estimate one — see HandicapAnalyzer. Real, computed, and
+            # unofficial (see handicap.py's module docstring), not the
+            # hardcoded placeholder this used to be.
+            "handicap": handicap.index,
 
         },
 
@@ -199,6 +223,8 @@ class InsightsAnalyzer:
 
         context: dict[str, Any],
 
+        handicap,
+
     ) -> str:
         """
         Build the prompt that will be submitted
@@ -213,8 +239,16 @@ class InsightsAnalyzer:
 
         )
 
+        handicap_phrase = (
+
+            f"a {handicap.index} handicap"
+            if handicap.index is not None
+            else "an as-yet-unestablished handicap"
+
+        )
+
         return f"""
-Write like a PGA professional talking to a golfer with a 21 handicap after the round.
+Write like a PGA professional talking to a golfer with {handicap_phrase} after the round.
 
 Use the language you would hear on a driving range or in the clubhouse.
 
@@ -405,3 +439,4 @@ Player statistics:
             summary=message,
 
     )
+

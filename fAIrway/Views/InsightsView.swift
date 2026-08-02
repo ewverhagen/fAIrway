@@ -12,6 +12,12 @@ struct InsightsView: View {
     var body: some View {
 
 
+        if !appModel.hasSyncedData {
+
+            NoDataView()
+
+        } else {
+
         ScrollView {
 
 
@@ -63,6 +69,8 @@ struct InsightsView: View {
             )
 
         )
+
+        }
 
     }
 
@@ -176,3 +184,4 @@ struct InsightsView_Previews: PreviewProvider {
 
 
 }
+

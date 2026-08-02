@@ -68,6 +68,14 @@ final class AppModel: ObservableObject {
     @Published var isSyncing = false
     
     @Published var isLoading = true
+
+    /// Whether there's actually any synced round data to show yet. Several
+    /// commands re-parse a round's HTML on every call rather than reading
+    /// pre-computed data, so a fresh install (or fresh Debug build) with no
+    /// sync yet would otherwise silently show zeroed-out dashboards/charts
+    /// instead of a "sync to get started" prompt. Recomputed after every
+    /// `refresh()` and `sync()` so it stays accurate.
+    @Published private(set) var hasSyncedData = false
     
     // MARK: - Initialization
     
@@ -81,6 +89,10 @@ final class AppModel: ObservableObject {
         // already fetched in a previous launch is instant this time —
         // no Python subprocess call needed for it at all.
         roundDetailCache = RoundDetailDiskCache.load()
+
+        // Cheap filesystem check, safe to do synchronously here — no
+        // Python subprocess involved.
+        hasSyncedData = PythonEngine.shared.hasDownloadedRounds
 
         //
         // Empty models.
@@ -221,6 +233,8 @@ final class AppModel: ObservableObject {
     func refresh() async {
         
         isLoading = true
+
+        hasSyncedData = PythonEngine.shared.hasDownloadedRounds
         
         await withTaskGroup(of: Void.self) { group in
             
@@ -580,45 +594,59 @@ final class AppModel: ObservableObject {
         }
 
 
-        await Task.detached(
-            priority: .userInitiated
-        ) {
+        do {
 
-            self.dataService.sync(
-                email: email,
-                password: password
-            )
+            try await Task.detached(
+                priority: .userInitiated
+            ) {
+
+                try self.dataService.sync(
+                    email: email,
+                    password: password
+                )
+
+            }
+            .value
+
+
+            if rememberMe {
+
+                KeychainService.shared.save(
+                    email: email,
+                    password: password
+                )
+
+            } else {
+
+                KeychainService.shared.delete()
+
+            }
+
+
+            // Allow the sheet/button update to complete
+            await Task.yield()
+
+            await refresh()
+
+
+            // Publish after refresh completes
+            await Task.yield()
+
+            syncMessage =
+                "Golf4Watch sync completed successfully."
+
+        } catch {
+
+            // A failed sync shouldn't touch stored credentials (saving a
+            // wrong password would just make the next attempt worse) or
+            // trigger a refresh — just report what actually happened.
+
+            syncMessage =
+                "Golf4Watch sync failed: \(error.localizedDescription)"
 
         }
-        .value
-
-
-        if rememberMe {
-
-            KeychainService.shared.save(
-                email: email,
-                password: password
-            )
-
-        } else {
-
-            KeychainService.shared.delete()
-
-        }
-
-
-        // Allow the sheet/button update to complete
-        await Task.yield()
-
-        await refresh()
-
-
-        // Publish after refresh completes
-        await Task.yield()
-
-        syncMessage =
-            "Golf4Watch sync completed successfully."
 
     }
 }
+
 
