@@ -69,6 +69,27 @@ from dataclasses import dataclass
 from fairway_ai.repository import Repository
 
 
+def _isoformat(value) -> str:
+    """
+    Normalizes a date-like value to an ISO 8601 string (matching the
+    convention `api.py` already uses when sending dates to Swift),
+    whether `value` is a raw `datetime` from the database or already a
+    string — needed because `up_to` in `_dated_differentials` can be
+    either, depending on the caller (a real `datetime` from most
+    callers, or an already-isoformatted string from `breakdown()`'s
+    history, which calls `index_as_of()` with dates it got back from
+    this same module). Comparing a plain `str(datetime)` against an
+    isoformat string would silently compare inconsistent formats (a
+    space separator vs. "T"), so both sides need to go through this
+    first.
+    """
+
+    if hasattr(value, "isoformat"):
+        return value.isoformat()
+
+    return str(value)
+
+
 @dataclass(frozen=True)
 class CourseRating:
     """
@@ -100,6 +121,43 @@ class HandicapResult:
     """Always True today — see the module docstring for why. Kept as a
     field so a future, more rigorous implementation could flip this
     without changing the shape callers depend on."""
+
+
+@dataclass
+class DifferentialEntry:
+    """One entry in the recent-differentials list — `counted` marks
+    whether it's one of the "best N" actually feeding into the current
+    index, versus just sitting in the pool unused."""
+
+    date: str
+    differential: float
+    counted: bool
+
+
+@dataclass
+class HandicapHistoryPoint:
+    """The index as it stood at one point in time — one of these per
+    entry in the recent window, used to draw a trend line."""
+
+    date: str
+    index: float | None
+
+
+@dataclass
+class HandicapBreakdown:
+
+    current_index: float | None
+    rounds_used: int
+    entries: list[DifferentialEntry]
+    history: list[HandicapHistoryPoint]
+
+    is_plausible: bool
+    """A real Handicap Index essentially never goes negative for a
+    recreational player — genuine plus-handicaps belong to elite,
+    at-or-below-scratch golfers. This flags a negative index as worth a
+    second look rather than silently trusting it, since a wrong course
+    rating/slope is exactly the kind of mistake that produces one (see
+    the Kromme Rijn 9-vs-18 mixup this was built after)."""
 
 
 # Number of best differentials to average, and the adjustment applied
@@ -175,6 +233,75 @@ class HandicapAnalyzer:
             self._differentials()
         )
 
+    def breakdown(self) -> HandicapBreakdown:
+        """
+        The same current index as `analyze()`, plus the receipts: which
+        of the last up-to-20 differentials are actually the "best N"
+        counting toward it, and what the index looked like at each
+        point along the way — backs the handicap card's chart and
+        differentials list.
+        """
+
+        recent = self._dated_differentials()[-20:]
+
+        count, _ = _ROUNDS_TABLE.get(
+            len(recent),
+            (8, 0.0),
+        )
+
+        # Indices into `recent`, ranked best (lowest) differential
+        # first — using positions rather than matching on the float
+        # values themselves avoids any floating-point equality
+        # weirdness if two differentials happen to land very close
+        # together.
+        ranked_indices = sorted(
+            range(len(recent)),
+            key=lambda i: recent[i][1],
+        )
+
+        counted_indices = set(
+            ranked_indices[:count]
+        )
+
+        entries = [
+
+            DifferentialEntry(
+                date=date,
+                differential=round(value, 1),
+                counted=(i in counted_indices),
+            )
+
+            for i, (date, value) in enumerate(recent)
+
+        ]
+
+        # Reuses analyze() rather than re-deriving the average +
+        # adjustment here a second time, so this can never quietly
+        # drift out of sync with the number actually shown elsewhere.
+        current = self.analyze()
+
+        history = [
+
+            HandicapHistoryPoint(
+                date=date,
+                index=self.index_as_of(date).index,
+            )
+
+            for date, _ in recent
+
+        ]
+
+        return HandicapBreakdown(
+            current_index=current.index,
+            rounds_used=current.rounds_used,
+            entries=entries,
+            history=history,
+            is_plausible=(
+                current.index is None
+                or current.index >= 0
+            ),
+        )
+
     def index_as_of(self, cutoff) -> HandicapResult:
         """
         The Handicap Index as it stood at a specific point in time —
@@ -223,10 +350,10 @@ class HandicapAnalyzer:
             rounds_used=len(recent),
         )
 
-    def _differentials(self, up_to=None) -> list[float]:
+    def _dated_differentials(self, up_to=None) -> list[tuple[str, float]]:
         """
-        One differential per *18-hole-equivalent* score, in
-        chronological order (oldest first) so callers can take the
+        One (date, differential) pair per *18-hole-equivalent* score,
+        in chronological order (oldest first) so callers can take the
         most recent slice off the end.
 
         `up_to`, if given, excludes any round played after that date —
@@ -250,7 +377,7 @@ class HandicapAnalyzer:
         rounds_by_id = {
             round_.id: round_
             for round_ in self._repository.get_rounds()
-            if up_to is None or str(round_.played_at) <= str(up_to)
+            if up_to is None or _isoformat(round_.played_at) <= _isoformat(up_to)
         }
 
         holes_by_round: dict[int, list] = {}
@@ -308,18 +435,20 @@ class HandicapAnalyzer:
             key=lambda item: str(item[0])
         )
 
-        differentials: list[float] = []
+        dated_differentials: list[tuple[str, float]] = []
 
-        pending_nine: float | None = None
+        pending_nine: tuple[object, float] | None = None
 
-        for _, differential, holes_played in dated_rounds:
+        for played_at, differential, holes_played in dated_rounds:
 
             if holes_played >= 18:
 
                 # A full round stands on its own regardless of how
                 # many 9-hole rounds are still waiting to be paired —
                 # those remain pending for the next 9 that comes along.
-                differentials.append(differential)
+                dated_differentials.append(
+                    (_isoformat(played_at), differential)
+                )
 
                 continue
 
@@ -330,12 +459,16 @@ class HandicapAnalyzer:
             # this assumes.
             if pending_nine is None:
 
-                pending_nine = differential
+                pending_nine = (played_at, differential)
 
             else:
 
-                differentials.append(
-                    pending_nine + differential
+                _, pending_value = pending_nine
+
+                # The later of the two paired rounds' dates — that's
+                # when this combined score actually became complete.
+                dated_differentials.append(
+                    (_isoformat(played_at), pending_value + differential)
                 )
 
                 pending_nine = None
@@ -345,5 +478,16 @@ class HandicapAnalyzer:
         # would treat it, rather than something to force into the pool
         # some other way.
 
-        return differentials
+        return dated_differentials
+
+    def _differentials(self, up_to=None) -> list[float]:
+        """
+        Same as `_dated_differentials`, without the dates — what
+        `analyze()`/`index_as_of()` actually need.
+        """
+
+        return [
+            value
+            for _, value in self._dated_differentials(up_to)
+        ]
 

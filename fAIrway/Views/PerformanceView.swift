@@ -1,4 +1,5 @@
 import SwiftUI
+import Charts
 
 struct Performance: View {
 
@@ -7,6 +8,10 @@ struct Performance: View {
 
     private var performance: PerformanceData {
         appModel.performance
+    }
+
+    private var handicapBreakdown: HandicapBreakdown {
+        appModel.handicapBreakdown
     }
 
     var body: some View {
@@ -292,6 +297,86 @@ struct Performance: View {
 
                 }
 
+                // MARK: - Handicap
+
+                InfoCard(
+                    title: "Handicap Index"
+                ) {
+
+                    VStack(
+                        alignment: .leading,
+                        spacing: Design.Spacing.medium
+                    ) {
+
+                        Group {
+
+                            HStack(alignment: .firstTextBaseline) {
+
+                                Text(handicapBreakdown.currentIndexText)
+                                    .font(.system(size: 40, weight: .bold))
+                                    .monospacedDigit()
+
+                                Text(
+                                    "from best \(handicapBreakdown.countedCount) of last \(handicapBreakdown.roundsUsed)"
+                                )
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+
+                                Spacer()
+
+                            }
+
+                            if !handicapBreakdown.isPlausible {
+
+                                Label(
+                                    "This doesn't look right — a negative index almost always means a course rating or slope is wrong somewhere. Check Settings → Course Ratings.",
+                                    systemImage: "exclamationmark.triangle.fill"
+                                )
+                                .font(.caption)
+                                .foregroundColor(.orange)
+                                .padding(8)
+                                .background(
+                                    Color.orange.opacity(0.1)
+                                )
+                                .cornerRadius(6)
+
+                            }
+
+                        }
+
+                        if !handicapBreakdown.chartPoints.isEmpty {
+
+                            Chart(
+                                handicapBreakdown.chartPoints,
+                                id: \.date
+                            ) { point in
+
+                                LineMark(
+                                    x: .value("Date", point.date),
+                                    y: .value("Index", point.index)
+                                )
+                                .foregroundStyle(.blue)
+
+                                PointMark(
+                                    x: .value("Date", point.date),
+                                    y: .value("Index", point.index)
+                                )
+                                .foregroundStyle(.blue)
+
+                            }
+                            .frame(height: 180)
+
+                        }
+
+                        Divider()
+
+                        differentialsList
+
+                    }
+
+                }
+                .frame(maxWidth: 800)
+
             }
             .frame(maxWidth: 1400)
             .padding(32)
@@ -302,6 +387,62 @@ struct Performance: View {
                 nsColor: .windowBackgroundColor
             )
         )
+
+        }
+
+    }
+
+    // MARK: - Differentials List
+
+    @ViewBuilder
+    private var differentialsList: some View {
+
+        VStack(
+            alignment: .leading,
+            spacing: 8
+        ) {
+
+            Text("Differentials — highlighted ones are counted toward the index above")
+                .font(.caption)
+                .foregroundColor(.secondary)
+
+            LazyVGrid(
+                columns: [
+                    GridItem(.adaptive(minimum: 90), spacing: 8)
+                ],
+                alignment: .leading,
+                spacing: 8
+            ) {
+
+                ForEach(handicapBreakdown.entries) { entry in
+
+                    VStack(
+                        alignment: .leading,
+                        spacing: 2
+                    ) {
+
+                        Text(entry.dateText)
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
+
+                        Text(entry.differentialText)
+                            .font(.callout)
+                            .fontWeight(entry.counted ? .bold : .regular)
+                            .monospacedDigit()
+
+                    }
+                    .padding(8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(
+                        entry.counted
+                            ? Color.blue.opacity(0.15)
+                            : Color.clear
+                    )
+                    .cornerRadius(6)
+
+                }
+
+            }
 
         }
 

@@ -685,6 +685,37 @@ final class PythonDataService: DataService {
         }
 
     }
+
+    func getHandicapBreakdown() -> HandicapBreakdown {
+
+        do {
+
+            let data = try engine.execute(
+                command: "handicap-breakdown"
+            )
+
+            return try JSONDecoder().decode(
+                HandicapBreakdown.self,
+                from: data
+            )
+
+        } catch {
+
+            print("HANDICAP BREAKDOWN ERROR")
+            print(error)
+
+            return HandicapBreakdown(
+                currentIndex: nil,
+                roundsUsed: 0,
+                isPlausible: true,
+                entries: [],
+                history: []
+            )
+
+        }
+
+    }
+
     // MARK: - Sync
 
     func sync(

@@ -36,6 +36,11 @@ protocol DataService {
         performanceIndex: PerformanceIndex
     )
 
+    /// The receipts behind the current handicap — the recent
+    /// differentials, which ones actually count, and how the index
+    /// moved over time. Backs the fourth card on Performance.
+    func getHandicapBreakdown() -> HandicapBreakdown
+
     // MARK: - Insights
 
     func getInsights() -> InsightsData

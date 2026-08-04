@@ -213,6 +213,70 @@ class API:
         )
 
     # ---------------------------------------------------------
+    # Handicap Breakdown
+    # ---------------------------------------------------------
+    #
+    # Backs the fourth card on the Performance page — the "why is my
+    # handicap what it is" view. Cheap enough (a handful of DB rows and
+    # some arithmetic, no HTML parsing, no OpenAI call) that it doesn't
+    # need combining with anything else the way performance-bundle did.
+    #
+
+    def handicap_breakdown(
+        self,
+    ):
+
+        breakdown = self.handicap_analyzer.breakdown()
+
+        return {
+
+            "current_index":
+                breakdown.current_index,
+
+            "rounds_used":
+                breakdown.rounds_used,
+
+            "is_plausible":
+                breakdown.is_plausible,
+
+            "entries": [
+
+                {
+
+                    "date":
+                        entry.date,
+
+                    "differential":
+                        entry.differential,
+
+                    "counted":
+                        entry.counted,
+
+                }
+
+                for entry in breakdown.entries
+
+            ],
+
+            "history": [
+
+                {
+
+                    "date":
+                        point.date,
+
+                    "index":
+                        point.index,
+
+                }
+
+                for point in breakdown.history
+
+            ],
+
+        }
+
+    # ---------------------------------------------------------
     # Rounds
     # ---------------------------------------------------------
 

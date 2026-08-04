@@ -11,6 +11,7 @@ python3 bridge.py round-detail <id>
 python3 bridge.py clubs
 python3 bridge.py club <name>
 python3 bridge.py performance-bundle
+python3 bridge.py handicap-breakdown
 python3 bridge.py insight
 python3 bridge.py insights
 python3 bridge.py course-ratings
@@ -494,6 +495,12 @@ def main():
 
         output(
             api.performance_bundle()
+        )
+
+    elif command == "handicap-breakdown":
+
+        output(
+            api.handicap_breakdown()
         )
 
     elif command == "insight":

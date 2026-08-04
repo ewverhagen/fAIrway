@@ -71,6 +71,14 @@ final class AppModel: ObservableObject {
     @Published private(set) var performance: PerformanceData
     
     @Published private(set) var performanceIndex: PerformanceIndex
+
+    @Published private(set) var handicapBreakdown = HandicapBreakdown(
+        currentIndex: nil,
+        roundsUsed: 0,
+        isPlausible: true,
+        entries: [],
+        history: []
+    )
     
     @Published private(set) var insights: InsightsData
     @Published private(set) var insight = InsightReport(
@@ -270,6 +278,10 @@ final class AppModel: ObservableObject {
             
             group.addTask {
                 await self.loadPerformanceBundle()
+            }
+
+            group.addTask {
+                await self.loadHandicapBreakdown()
             }
             
             group.addTask {
@@ -633,6 +645,18 @@ final class AppModel: ObservableObject {
         performance = value.performance
         performanceIndex = value.performanceIndex
         
+    }
+
+    private func loadHandicapBreakdown() async {
+
+        let value = await Task.detached {
+
+            self.dataService.getHandicapBreakdown()
+
+        }.value
+
+        handicapBreakdown = value
+
     }
     
     

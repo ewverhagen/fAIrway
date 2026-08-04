@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		92094126300CA35A00EFACDC /* ClubExpandableRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92094125300CA35A00EFACDC /* ClubExpandableRow.swift */; };
+		920C49653021FE8200B5DEFE /* HandicapBreakdown.swift in Sources */ = {isa = PBXBuildFile; fileRef = 920C49643021FE8200B5DEFE /* HandicapBreakdown.swift */; };
 		921AEE6B3007FAB50038BB43 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 921AEE6A3007FAB50038BB43 /* LoginView.swift */; };
 		921AEE6D3008026F0038BB43 /* KeychainService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 921AEE6C3008026F0038BB43 /* KeychainService.swift */; };
 		922A7DCF300FB5D50036A677 /* LastRoundWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 922A7DCE300FB5D50036A677 /* LastRoundWidget.swift */; };
@@ -89,6 +90,7 @@
 
 /* Begin PBXFileReference section */
 		92094125300CA35A00EFACDC /* ClubExpandableRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClubExpandableRow.swift; sourceTree = "<group>"; };
+		920C49643021FE8200B5DEFE /* HandicapBreakdown.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = HandicapBreakdown.swift; sourceTree = "<group>"; };
 		921AEE6A3007FAB50038BB43 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
 		921AEE6C3008026F0038BB43 /* KeychainService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainService.swift; sourceTree = "<group>"; };
 		922A7DCE300FB5D50036A677 /* LastRoundWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LastRoundWidget.swift; sourceTree = "<group>"; };
@@ -260,6 +262,7 @@
 		922AA1543002487D0086E326 /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				920C49643021FE8200B5DEFE /* HandicapBreakdown.swift */,
 				9285F4493017F4160096668C /* HoleMapView.swift */,
 				922AA16D30024A8B0086E326 /* Dashboard.swift */,
 				922AA16F30024AC60086E326 /* RoundSummary.swift */,
@@ -519,6 +522,7 @@
 				92AE4A7B300433F9004172AD /* ComparisonRow.swift in Sources */,
 				922AA19130026C420086E326 /* PythonEngine.swift in Sources */,
 				922AA16C30024A4B0086E326 /* PrimaryButton.swift in Sources */,
+				920C49653021FE8200B5DEFE /* HandicapBreakdown.swift in Sources */,
 				92FEDF033017635F002149EB /* HoleDetailView.swift in Sources */,
 				922AA18F300260300086E326 /* ClubsView.swift in Sources */,
 				921AEE6D3008026F0038BB43 /* KeychainService.swift in Sources */,
