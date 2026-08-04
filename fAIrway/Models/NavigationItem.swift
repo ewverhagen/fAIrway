@@ -8,9 +8,11 @@ enum NavigationItem: String, CaseIterable, Identifiable {
     case performance
     case insights
     case courses
+    case settings
 
     var id: String {
         rawValue
     }
 
 }
+

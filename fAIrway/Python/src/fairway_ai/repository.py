@@ -13,6 +13,7 @@ from fairway_ai.models import (
     RoundSummary,
     Shot,
     ShotWithRound,
+    CourseRatingRow,
 )
 
 
@@ -500,3 +501,90 @@ class Repository:
         return self.get_shots(
             club="Driver"
         )
+
+    # ---------------------------------------------------------
+    # Course Ratings
+    # ---------------------------------------------------------
+
+    def get_course_ratings(self) -> list[CourseRatingRow]:
+
+        rows = self.db.execute(
+            """
+            SELECT
+                course,
+                course_rating,
+                slope_rating,
+                rating_basis_holes,
+                note
+            FROM course_ratings
+            ORDER BY course
+            """
+        ).fetchall()
+
+        return [
+
+            CourseRatingRow(
+                course=row[0],
+                course_rating=row[1],
+                slope_rating=row[2],
+                rating_basis_holes=row[3],
+                note=row[4],
+            )
+
+            for row in rows
+
+        ]
+
+    def save_course_rating(
+        self,
+        course: str,
+        course_rating: float,
+        slope_rating: int,
+        rating_basis_holes: int,
+        note: str | None = None,
+    ) -> None:
+        """
+        Insert or update — courses are keyed by name, so saving an
+        existing course's name just corrects its numbers rather than
+        creating a duplicate.
+        """
+
+        self.db.execute(
+            """
+            INSERT INTO course_ratings (
+                course,
+                course_rating,
+                slope_rating,
+                rating_basis_holes,
+                note
+            )
+            VALUES (?, ?, ?, ?, ?)
+            ON CONFLICT(course) DO UPDATE SET
+                course_rating = excluded.course_rating,
+                slope_rating = excluded.slope_rating,
+                rating_basis_holes = excluded.rating_basis_holes,
+                note = excluded.note
+            """,
+            (
+                course,
+                course_rating,
+                slope_rating,
+                rating_basis_holes,
+                note,
+            ),
+        )
+
+        self.db.commit()
+
+    def delete_course_rating(
+        self,
+        course: str,
+    ) -> None:
+
+        self.db.execute(
+            "DELETE FROM course_ratings WHERE course = ?",
+            (course,),
+        )
+
+        self.db.commit()
+

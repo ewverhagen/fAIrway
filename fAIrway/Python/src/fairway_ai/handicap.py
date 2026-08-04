@@ -3,7 +3,8 @@ Handicap Index estimation.
 
 Computes an unofficial, WHS-inspired Handicap Index estimate from the
 player's round history, using real course rating/slope data for the
-courses they've actually played (see COURSE_RATINGS below).
+courses they've actually played — stored in the `course_ratings` table
+(see `schema.py`), editable from Settings.
 
 This is NOT an official USGA/R&A/EGA/NGF Handicap Index. It exists
 because Golf4Watch itself doesn't expose course rating/slope anywhere
@@ -17,9 +18,14 @@ Formula (World Handicap System):
     Differential = (113 / Slope Rating) x (Adjusted Gross Score - Course Rating)
 
 Handicap Index = average of the best N of the most recent 20
-differentials, where N and a small adjustment depend on how many rounds
-are available — see `_ROUNDS_TABLE`, mirroring WHS Rule 5.1's table for
-players with fewer than 20 scores.
+combined 18-hole-equivalent differentials, where N and a small
+adjustment depend on how many are available — see `_ROUNDS_TABLE`,
+mirroring WHS Rule 5.1's table for players with fewer than 20 scores.
+9-hole rounds are paired chronologically and summed into one combined
+differential each (WHS Rule 4.1) before entering that pool — see
+`_differentials` — rather than each counting as its own full-weight
+entry, which would badly overweight 9-hole rounds for a player who
+plays a lot of them.
 
 Simplifications from the full WHS spec, clearly noted:
 - "Adjusted Gross Score" here caps each hole at double bogey
@@ -29,15 +35,24 @@ Simplifications from the full WHS spec, clearly noted:
   this is a slightly more generous cap for higher-handicap players than
   the official rule would allow.
 - No Playing Conditions Calculation (PCC) adjustment.
-- Each course's rating/slope was sourced from public course databases
-  and scorecards (GolfPass, LeadingCourses, 18Birdies, Wikipedia,
-  club/federation sites) rather than an official ratings database —
-  see the `note` on each `CourseRating` entry for its source and
-  confidence. Treat these as good-faith estimates; if precision
-  matters, verify against the club's current official scorecard.
-- Rounds at courses not present in `COURSE_RATINGS` are skipped
+- Each course's rating/slope was originally sourced from public course
+  databases and scorecards (GolfPass, LeadingCourses, 18Birdies,
+  Wikipedia, club/federation sites) rather than an official ratings
+  database — see the `note` column on each `course_ratings` row for its
+  source and confidence, editable from Settings. Treat these as
+  good-faith estimates unless marked otherwise; if precision matters,
+  verify against the club's current official scorecard.
+- Rounds at courses with no entry in `course_ratings` are skipped
   entirely, since a differential can't be computed without a real
   rating and slope for that course.
+- There's no way to tell a casual round from an official qualifying
+  round here — Golf4Watch's pages don't expose that distinction, and
+  `html_round.py` only ever extracts hole-by-hole par/score/putts. So
+  every round at a known course counts toward this estimate, whether
+  or not it was ever posted for handicap purposes. This is a real,
+  accepted gap between this estimate and an official index (confirmed
+  with the player, not something to try to work around further without
+  a source for that flag).
 - Course ratings are stored per the hole-count they were sourced for
   (`rating_basis_holes`) and linearly scaled to the number of holes
   actually played in a given round. Several of these clubs are 9-hole
@@ -58,106 +73,17 @@ from fairway_ai.repository import Repository
 class CourseRating:
     """
     Course Rating and Slope Rating for one course, at the hole count
-    (`rating_basis_holes`) the numbers below were actually sourced for.
+    (`rating_basis_holes`) the numbers were sourced for. Loaded from the
+    `course_ratings` table (see `schema.py` / `Repository`) — previously
+    a hardcoded dict here, moved to the database so Settings can let the
+    player add or correct these themselves instead of needing a code
+    change every time.
     """
 
     course_rating: float
     slope_rating: int
     rating_basis_holes: int
     note: str = ""
-
-
-# Keyed by the exact course name string as scraped from Golf4Watch (see
-# `RoundSummary.course`, i.e. the `rounds.course` column) — must match
-# exactly, including quirks like "zonder hazards", for a round to be
-# picked up here at all.
-COURSE_RATINGS: dict[str, CourseRating] = {
-
-    "Amelisweerd": CourseRating(
-        course_rating=70.0,
-        slope_rating=129,
-        rating_basis_holes=18,
-        note=(
-            "Slope confirmed for the 18-hole main course (GolfPass). "
-            "Course rating is a rough estimate — not directly confirmed "
-            "from a public source; verify against the club's current "
-            "scorecard if precision matters."
-        ),
-    ),
-
-    "Krommerijn": CourseRating(
-        course_rating=69.7,
-        slope_rating=125,
-        rating_basis_holes=18,
-        note=(
-            "Men's yellow tees (Wikipedia / BunnikSamen); this club's "
-            "official rating is quoted for the 9-hole loop played "
-            "twice (par 70 total). GolfPass separately lists slope as "
-            "130 for this course — small discrepancies like this "
-            "happen when ratings are re-certified over time."
-        ),
-    ),
-
-    "Nieuwegeinse Golfclub zonder hazards": CourseRating(
-        course_rating=69.4,
-        slope_rating=136,
-        rating_basis_holes=18,
-        note=(
-            "Course now trades as 'De Utrechtse'. Rating/slope from "
-            "GolfPass, men's tees, for the 9-hole loop played twice "
-            "(quoted there as a par-70 'Championship Course'). The "
-            "'zonder hazards' (without hazards) variant actually played "
-            "here has no official rating of its own, so the standard "
-            "course's numbers are used as the closest available match — "
-            "expect this to slightly overstate difficulty, since hazards "
-            "were presumably removed to make it easier."
-        ),
-    ),
-
-    "De Hoge Dijk Holendrechtbaan": CourseRating(
-        course_rating=35.4,
-        slope_rating=129,
-        rating_basis_holes=9,
-        note=(
-            "Men's yellow tees, Holendrecht nine specifically (18Birdies) "
-            "— this club has multiple nines (Bullewijk, Holendrecht, "
-            "Abcoude) with different ratings; make sure this stays "
-            "matched to the right one if that ever changes."
-        ),
-    ),
-
-    "Golfpark Wilnis": CourseRating(
-        course_rating=71.3,
-        slope_rating=128,
-        rating_basis_holes=18,
-        note=(
-            "Yellow tees, men (18Birdies). White/championship tees rate "
-            "higher (72.3-73.1 / 133-144 depending on source) — adjust "
-            "here if these rounds were actually played from further "
-            "back."
-        ),
-    ),
-
-    "Schaerweijde Golf": CourseRating(
-        course_rating=27.0,
-        slope_rating=103,
-        rating_basis_holes=9,
-        note=(
-            "Slope confirmed (GolfPass). Course rating is a rough "
-            "estimate for this short, mostly-par-3 9-hole course (8 "
-            "par-3s, 1 par-4) — not directly confirmed from a public "
-            "source."
-        ),
-    ),
-
-    "Boschbaan": CourseRating(
-        course_rating=32.6,
-        slope_rating=122,
-        rating_basis_holes=9,
-        note="Golfpark Spanderbosch, 9-hole course (GolfPass).",
-    ),
-
-}
 
 
 @dataclass
@@ -211,9 +137,65 @@ class HandicapAnalyzer:
 
         self._repository = repository
 
-    def analyze(self) -> HandicapResult:
+        self._course_ratings = self._load_course_ratings()
 
-        differentials = self._differentials()
+    def _load_course_ratings(self) -> dict[str, CourseRating]:
+
+        return {
+
+            row.course: CourseRating(
+                course_rating=row.course_rating,
+                slope_rating=row.slope_rating,
+                rating_basis_holes=row.rating_basis_holes,
+                note=row.note or "",
+            )
+
+            for row in self._repository.get_course_ratings()
+
+        }
+
+    def course_rating(
+        self,
+        course: str,
+    ) -> CourseRating | None:
+        """
+        Public so StablefordCalculator (which already holds a
+        HandicapAnalyzer for the index-as-of lookup) can reuse the same
+        loaded ratings instead of hitting the database a second time.
+        """
+
+        return self._course_ratings.get(course)
+
+    def analyze(self) -> HandicapResult:
+        """
+        The current Handicap Index, from all rated rounds played so far.
+        """
+
+        return self._result_from_differentials(
+            self._differentials()
+        )
+
+    def index_as_of(self, cutoff) -> HandicapResult:
+        """
+        The Handicap Index as it stood at a specific point in time —
+        i.e. using only rounds played on or before `cutoff` (a
+        `datetime`/`date`, or anything that compares correctly via
+        `str(...)`, matching how `played_at` is already handled
+        elsewhere in this file).
+
+        This is what a specific round's actual Course Handicap should
+        be based on — the player's index at the time they played, not
+        whatever it's since become. Used by `stableford.py`.
+        """
+
+        return self._result_from_differentials(
+            self._differentials(up_to=cutoff)
+        )
+
+    def _result_from_differentials(
+        self,
+        differentials: list[float],
+    ) -> HandicapResult:
 
         if len(differentials) < 3:
 
@@ -241,16 +223,34 @@ class HandicapAnalyzer:
             rounds_used=len(recent),
         )
 
-    def _differentials(self) -> list[float]:
+    def _differentials(self, up_to=None) -> list[float]:
         """
-        One differential per round played at a known course, in
-        chronological order (oldest first) so `analyze()` can take the
+        One differential per *18-hole-equivalent* score, in
+        chronological order (oldest first) so callers can take the
         most recent slice off the end.
+
+        `up_to`, if given, excludes any round played after that date —
+        this is what makes `index_as_of()` give a genuinely historical
+        answer rather than just replaying today's full history.
+
+        Crucially, this does NOT mean one differential per round. WHS
+        doesn't let a 9-hole score stand as its own entry in the
+        handicap pool — it has to be combined with another 9-hole score
+        first (Rule 4.1). Skipping that step was a real bug, not just
+        an approximation: this player's round history is mostly 9-hole
+        rounds that tend to score much better relative to par than
+        their 18-hole rounds do, and since the handicap is built from
+        the *best* 8 of the last 20 (not the average), letting each
+        9-hole round compete as its own full-weight entry let the
+        pool fill up with their easiest rounds and all but ignored the
+        harder full rounds — which is exactly the kind of thing that
+        can cut a real handicap roughly in half.
         """
 
         rounds_by_id = {
             round_.id: round_
             for round_ in self._repository.get_rounds()
+            if up_to is None or str(round_.played_at) <= str(up_to)
         }
 
         holes_by_round: dict[int, list] = {}
@@ -262,7 +262,7 @@ class HandicapAnalyzer:
                 [],
             ).append(hole)
 
-        dated_differentials = []
+        dated_rounds = []
 
         for round_id, holes in holes_by_round.items():
 
@@ -271,7 +271,7 @@ class HandicapAnalyzer:
             if round_ is None:
                 continue
 
-            rating = COURSE_RATINGS.get(round_.course)
+            rating = self.course_rating(round_.course)
 
             if rating is None:
                 continue
@@ -292,19 +292,58 @@ class HandicapAnalyzer:
                 * (adjusted_gross_score - scaled_course_rating)
             )
 
-            dated_differentials.append(
-                (round_.played_at, differential)
+            dated_rounds.append(
+                (
+                    round_.played_at,
+                    differential,
+                    holes_played,
+                )
             )
 
         # Sorting by `str(...)` here to match the defensive pattern
         # already used elsewhere in api.py for this same field, since
         # `played_at` isn't guaranteed to compare cleanly as a raw
         # datetime depending on how the row was read back from SQLite.
-        dated_differentials.sort(
+        dated_rounds.sort(
             key=lambda item: str(item[0])
         )
 
-        return [
-            value
-            for _, value in dated_differentials
-        ]
+        differentials: list[float] = []
+
+        pending_nine: float | None = None
+
+        for _, differential, holes_played in dated_rounds:
+
+            if holes_played >= 18:
+
+                # A full round stands on its own regardless of how
+                # many 9-hole rounds are still waiting to be paired —
+                # those remain pending for the next 9 that comes along.
+                differentials.append(differential)
+
+                continue
+
+            # Anything under 18 holes is treated as a 9 to be paired,
+            # matching how this app's round data actually shows up
+            # (full 18s or single 9-hole loops) — see the module
+            # docstring's notes on rating_basis_holes for the courses
+            # this assumes.
+            if pending_nine is None:
+
+                pending_nine = differential
+
+            else:
+
+                differentials.append(
+                    pending_nine + differential
+                )
+
+                pending_nine = None
+
+        # Any leftover unpaired 9-hole round is deliberately left out
+        # here — it isn't a usable score yet, exactly as WHS itself
+        # would treat it, rather than something to force into the pool
+        # some other way.
+
+        return differentials
+

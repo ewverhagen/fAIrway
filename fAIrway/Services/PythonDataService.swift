@@ -375,7 +375,7 @@ final class PythonDataService: DataService {
                 putts:
                     response.summary.putts,
                 
-                stableford: 0,
+                stableford: response.summary.stableford,
                 
                 course: "",
                 
@@ -392,6 +392,8 @@ final class PythonDataService: DataService {
                         score: $0.score,
 
                         putts: $0.putts,
+
+                        stablefordPoints: $0.stableford,
 
                         fairway: .none
 
@@ -458,7 +460,7 @@ final class PythonDataService: DataService {
                 
                 putts: 0,
                 
-                stableford: 0,
+                stableford: nil,
                 
                 course: "",
                 
@@ -476,117 +478,125 @@ final class PythonDataService: DataService {
     
     // MARK: - Performance
 
-    func getPerformance() -> PerformanceData {
+    func getPerformanceBundle() -> (
+        performance: PerformanceData,
+        performanceIndex: PerformanceIndex
+    ) {
 
         do {
 
             let data = try engine.execute(
-                command: "performance"
+                command: "performance-bundle"
             )
 
             let response = try JSONDecoder().decode(
-                PerformanceResponse.self,
+                PerformanceBundleResponse.self,
                 from: data
             )
 
-            return PerformanceData(
+            let performance = PerformanceData(
 
                 // MARK: - Scoring
 
                 averageScore:
-                    response.averageScore,
+                    response.performance.averageScore,
 
                 averageVsPar:
-                    response.averageVsPar,
+                    response.performance.averageVsPar,
 
                 par3Average:
-                    response.par3Average,
+                    response.performance.par3Average,
 
                 par4Average:
-                    response.par4Average,
+                    response.performance.par4Average,
 
                 par5Average:
-                    response.par5Average,
+                    response.performance.par5Average,
 
                 // MARK: - Lifetime
 
                 gir:
-                    response.gir,
+                    response.performance.gir,
 
                 greenReached:
-                    response.greenReached,
+                    response.performance.greenReached,
 
                 driverDistance:
-                    response.driverDistance,
+                    response.performance.driverDistance,
 
                 puttsPerHole:
-                    response.puttsPerHole,
+                    response.performance.puttsPerHole,
 
                 // MARK: - Last Round
 
                 lastRoundGir:
-                    response.lastRoundGir,
+                    response.performance.lastRoundGir,
 
                 lastRoundGreenReached:
-                    response.lastRoundGreenReached,
+                    response.performance.lastRoundGreenReached,
 
                 lastRoundDriverDistance:
-                    response.lastRoundDriverDistance,
+                    response.performance.lastRoundDriverDistance,
 
                 lastRoundPutts:
-                    response.lastRoundPutts,
+                    response.performance.lastRoundPutts,
 
                 // MARK: - Last 5
 
                 recentScore:
-                    response.recentScore,
+                    response.performance.recentScore,
 
                 recentGir:
-                    response.recentGir,
+                    response.performance.recentGir,
 
                 recentGreenReached:
-                    response.recentGreenReached,
+                    response.performance.recentGreenReached,
 
                 recentDriverDistance:
-                    response.recentDriverDistance,
+                    response.performance.recentDriverDistance,
 
                 recentPuttsPerHole:
-                    response.recentPuttsPerHole,
+                    response.performance.recentPuttsPerHole,
 
                 // MARK: - Last 10
 
                 tenRoundScore:
-                    response.tenRoundScore,
+                    response.performance.tenRoundScore,
 
                 tenRoundGir:
-                    response.tenRoundGir,
+                    response.performance.tenRoundGir,
 
                 tenRoundGreenReached:
-                    response.tenRoundGreenReached,
+                    response.performance.tenRoundGreenReached,
 
                 tenRoundDriverDistance:
-                    response.tenRoundDriverDistance,
+                    response.performance.tenRoundDriverDistance,
 
                 tenRoundPuttsPerHole:
-                    response.tenRoundPuttsPerHole,
+                    response.performance.tenRoundPuttsPerHole,
 
                 // MARK: - Trends
 
                 scoreTrend:
-                    response.scoreTrend,
+                    response.performance.scoreTrend,
 
                 girTrend:
-                    response.girTrend,
+                    response.performance.girTrend,
 
                 greenReachedTrend:
-                    response.greenReachedTrend,
+                    response.performance.greenReachedTrend,
 
                 driverTrend:
-                    response.driverTrend,
+                    response.performance.driverTrend,
 
                 puttsPerHoleTrend:
-                    response.puttsPerHoleTrend
+                    response.performance.puttsPerHoleTrend
 
+            )
+
+            return (
+                performance: performance,
+                performanceIndex: response.performanceIndex
             )
 
         } catch {
@@ -594,7 +604,7 @@ final class PythonDataService: DataService {
             print("PERFORMANCE ERROR")
             print(error)
 
-            return PerformanceData(
+            let performance = PerformanceData(
 
                 // MARK: - Scoring
 
@@ -645,31 +655,7 @@ final class PythonDataService: DataService {
 
             )
 
-        }
-
-    }
-        
-    // MARK: - Performance Index
-
-    func getPerformanceIndex() -> PerformanceIndex {
-
-        do {
-
-            let data = try engine.execute(
-                command: "performance-index"
-            )
-
-            return try JSONDecoder().decode(
-                PerformanceIndex.self,
-                from: data
-            )
-
-        } catch {
-
-            print("PERFORMANCE INDEX ERROR")
-            print(error)
-
-            return PerformanceIndex(
+            let performanceIndex = PerformanceIndex(
 
                 lastRound: PerformanceIndexRow(
                     teeGame: 0,
@@ -689,6 +675,11 @@ final class PythonDataService: DataService {
                     putting: 0
                 )
 
+            )
+
+            return (
+                performance: performance,
+                performanceIndex: performanceIndex
             )
 
         }
@@ -724,7 +715,102 @@ final class PythonDataService: DataService {
         )
 
     }
+
+    // MARK: - Course Ratings
+
+    func getCourseRatings() -> [CourseRating] {
+
+        do {
+
+            let data = try engine.execute(
+                command: "course-ratings"
+            )
+
+            let response = try JSONDecoder().decode(
+                CourseRatingsResponse.self,
+                from: data
+            )
+
+            return response.items
+
+        } catch {
+
+            print("COURSE RATINGS ERROR")
+            print(error)
+
+            return []
+
+        }
+
+    }
+
+    func saveCourseRating(
+        course: String,
+        courseRating: Double,
+        slopeRating: Int,
+        ratingBasisHoles: Int,
+        note: String?
+    ) throws {
+
+        let noteArgument = note.map { #" "\#($0)""# } ?? ""
+
+        try engine.execute(
+
+            command:
+                #"save-course-rating "\#(course)" \#(courseRating) \#(slopeRating) \#(ratingBasisHoles)\#(noteArgument)"#
+
+        )
+
+    }
+
+    func deleteCourseRating(
+        course: String
+    ) throws {
+
+        try engine.execute(
+
+            command:
+                #"delete-course-rating "\#(course)""#
+
+        )
+
+    }
+
+    func searchCourses(
+        query: String,
+        email: String,
+        password: String
+    ) throws -> [CourseSearchResult] {
+
+        let data = try engine.execute(
+
+            command:
+                #"search-courses "\#(query)" "\#(email)" "\#(password)""#
+
+        )
+
+        let response = try JSONDecoder().decode(
+            CourseSearchResponse.self,
+            from: data
+        )
+
+        return response.items
+
+    }
+
     // MARK: - JSON Models
+
+    private struct CourseSearchResponse: Codable {
+
+        let items: [CourseSearchResult]
+
+    }
+
+    private struct CourseRatingsResponse: Codable {
+
+        let items: [CourseRating]
+
+    }
     
     private struct DashboardResponse: Codable {
         
@@ -908,6 +994,19 @@ final class PythonDataService: DataService {
         let score: Int
         let par: Int
         let putts: Int
+
+        let stableford: Int?
+        let stablefordIsEstimate: Bool?
+
+        enum CodingKeys: String, CodingKey {
+
+            case score
+            case par
+            case putts
+            case stableford
+            case stablefordIsEstimate = "stableford_is_estimate"
+
+        }
         
     }
     
@@ -918,6 +1017,8 @@ final class PythonDataService: DataService {
         let par: Int
         let score: Int
         let putts: Int
+
+        let stableford: Int?
         
     }
     
@@ -1018,6 +1119,20 @@ final class PythonDataService: DataService {
         
     }
     // MARK: - Performance
+
+    private struct PerformanceBundleResponse: Codable {
+
+        let performance: PerformanceResponse
+        let performanceIndex: PerformanceIndex
+
+        enum CodingKeys: String, CodingKey {
+
+            case performance
+            case performanceIndex = "performance_index"
+
+        }
+
+    }
 
     private struct PerformanceResponse: Codable {
 

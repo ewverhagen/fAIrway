@@ -44,6 +44,10 @@ struct ContentView: View {
 
                 InsightsView()
 
+            case .settings:
+
+                SettingsView()
+
             case .none:
 
                 HomeView()
@@ -96,3 +100,4 @@ struct ContentView_Previews: PreviewProvider {
     }
 
 }
+

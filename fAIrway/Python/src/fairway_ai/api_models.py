@@ -58,14 +58,6 @@ class Round:
     
     holes_played: int
 
-    stableford: int
-
-    fairways: float
-
-    gir: float
-
-    putts: int
-
     driving_distance: float
 
 
@@ -124,50 +116,6 @@ class ClubDetail:
     p95_lateral: float
 
     correlation_forward_lateral: float
-
-# ----------------------------------------------------------------------
-# Performance
-# ----------------------------------------------------------------------
-
-@dataclass
-class Performance:
-
-    handicap: float
-
-    average_score: float
-
-    average_putts: float
-
-    fairways_hit: float
-
-    greens_in_regulation: float
-
-    driving_distance: float
-
-
-# ---------------------------------------------------------
-# Performance Index
-# ---------------------------------------------------------
-
-@dataclass
-class PerformanceIndexRow:
-
-    tee_game: float
-
-    approach: float
-
-    putting: float
-
-
-@dataclass
-class PerformanceIndex:
-
-    last_round: PerformanceIndexRow
-
-    recent: PerformanceIndexRow
-
-    overall: PerformanceIndexRow
-
 
 # ----------------------------------------------------------------------
 # Collections

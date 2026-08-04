@@ -152,3 +152,25 @@ class Golf4WatchClient:
         """
 
         return self.get(f"/rounds/{round_id}")
+
+    def get_courses_page(self, query: str) -> str:
+        """
+        Search Golf4Watch's course directory by name or city — the
+        same search box as `/courses` on their site. Results come back
+        embedded in the page as a `searchResults` JS variable rather
+        than a plain HTML list; parsing that is `course_search.py`'s
+        job, not this module's (see the module docstring).
+        """
+
+        if not self.logged_in:
+            raise AuthenticationError("Not logged in.")
+
+        response = self._session.get(
+            f"{self.BASE_URL}/courses",
+            params={"q": query},
+        )
+
+        response.raise_for_status()
+
+        return response.text
+

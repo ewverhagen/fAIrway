@@ -17,10 +17,11 @@ from statistics import mean
 
 
 from .repository import Repository
-from .schema import create_schema
+from .schema import create_schema, seed_course_ratings_if_empty
 
 from .club import ClubAnalyzer
 from .handicap import HandicapAnalyzer
+from .stableford import StablefordCalculator
 from .html_round import HTMLRoundParser
 
 from .performance import PerformanceAnalyzer
@@ -35,8 +36,6 @@ from .api_models import (
     Club,
     Clubs,
     ClubDetail,
-    Performance,
-    PerformanceIndex,
 )
 
 
@@ -58,12 +57,23 @@ class API:
             self.repository.db
         )
 
+        # One-time seed of the 7 hand-researched courses — no-ops once
+        # the table has anything in it, so it never overwrites Settings
+        # edits.
+        seed_course_ratings_if_empty(
+            self.repository.db
+        )
+
 
         self.club_analyzer = ClubAnalyzer(
             repository
         )
 
         self.handicap_analyzer = HandicapAnalyzer(
+            repository
+        )
+
+        self.stableford_calculator = StablefordCalculator(
             repository
         )
 
@@ -247,6 +257,18 @@ class API:
             )
 
 
+        holes_by_round: dict[int, list] = {}
+
+        for hole in self.repository.get_holes():
+
+            holes_by_round.setdefault(
+                hole.round_id,
+                [],
+            ).append(
+                hole
+            )
+
+
         items = []
 
 
@@ -294,21 +316,11 @@ class API:
             # a 9- or 18-hole round.
             #
 
-            detail = self.html_parser.parse(
-
-                f"data/html/{item.id}.html"
-
-            )
-
-
-            holes_played = (
-
-                len(detail.holes)
-
-                if detail is not None
-
-                else 0
-
+            holes_played = len(
+                holes_by_round.get(
+                    item.id,
+                    [],
+                )
             )
 
 
@@ -325,14 +337,6 @@ class API:
                     date=date,
 
                     score=item.score,
-
-                    stableford=0,
-
-                    fairways=0.0,
-
-                    gir=0.0,
-
-                    putts=0,
 
                     driving_distance=driving_distance,
 
@@ -358,23 +362,58 @@ class API:
         round_id: str,
     ):
 
-
-        filename = (
-
-            f"data/html/{round_id}.html"
-
+        # bridge.py passes round_id as a string, but RoundSummary.id is
+        # an int.
+        round_ = next(
+            (
+                r
+                for r in self.repository.get_rounds()
+                if r.id == int(round_id)
+            ),
+            None,
         )
 
+        holes = [
+            hole
+            for hole in self.repository.get_holes()
+            if hole.round_id == int(round_id)
+        ]
 
-        detail = (
+        # Shots aren't in the database in a form this endpoint can use
+        # yet (see the module-level note near HTMLRoundParser) — this
+        # still needs the raw HTML page. Unlike score/par/putts/holes
+        # above, there's no Repository equivalent to fall back to, so a
+        # missing HTML file here just means no shots for this round
+        # rather than failing the whole response — everything else
+        # (score, holes, Stableford) no longer depends on that file at
+        # all.
+        try:
 
-            self.html_parser
-            .parse(
-                filename
+            shots = (
+                self.html_parser
+                .parse(
+                    f"data/html/{round_id}.html"
+                )
+                .shots
             )
 
-        )
+        except (FileNotFoundError, OSError):
 
+            shots = []
+
+
+        stableford = None
+
+        if round_ is not None:
+
+            stableford = (
+                self.stableford_calculator
+                .for_round(
+                    course=round_.course,
+                    played_at=round_.played_at,
+                    holes=holes,
+                )
+            )
 
 
         return {
@@ -384,15 +423,21 @@ class API:
 
 
                 "score":
-                    detail.score,
+                    sum(hole.score for hole in holes),
 
 
                 "par":
-                    detail.par,
+                    sum(hole.par for hole in holes),
 
 
                 "putts":
-                    detail.putts
+                    sum(hole.putts for hole in holes),
+
+                "stableford":
+                    stableford.total if stableford else None,
+
+                "stableford_is_estimate":
+                    stableford.is_estimate if stableford else None,
 
             },
 
@@ -417,12 +462,16 @@ class API:
 
 
                     "putts":
-                        hole.putts
+                        hole.putts,
+
+                    "stableford":
+                        stableford.per_hole[index]
+                        if stableford else None,
 
                 }
 
 
-                for hole in detail.holes
+                for index, hole in enumerate(holes)
 
 
             ],
@@ -430,7 +479,7 @@ class API:
 
 
             "shots":
-                detail.shots
+                shots
 
         }
 
@@ -438,194 +487,192 @@ class API:
     # Performance
     # ---------------------------------------------------------
 
-    def performance(
+    # ---------------------------------------------------------
+    # Performance Bundle
+    # ---------------------------------------------------------
+    #
+    # Combines what used to be two separate commands (`performance` and
+    # `performance-index`) into one. Both need the exact same, fairly
+    # expensive PerformanceAnalyzer.analyze() result — performance_index
+    # is entirely derived from it — so computing it twice, in two
+    # separate subprocess calls, was pure waste. This runs it once and
+    # returns both shapes in a single response.
+    #
+
+    def performance_bundle(
         self,
     ):
 
-
-        analyzer = PerformanceAnalyzer(
-
-            self.repository
-
-        )
-
-
-        stats = analyzer.analyze()
-
-
-        return {
-
-
-            # -------------------------------------------------
-            # Lifetime
-            # -------------------------------------------------
-
-            "average_score":
-
-                stats.average_score,
-
-
-            "average_vs_par":
-
-                stats.average_vs_par,
-
-
-            "par3_average":
-
-                stats.par3_average,
-
-
-            "par4_average":
-
-                stats.par4_average,
-
-
-            "par5_average":
-
-                stats.par5_average,
-
-
-            "gir":
-
-                stats.gir,
-
-
-            "green_reached":
-
-                stats.green_reached,
-
-
-            "driver_distance":
-
-                stats.driver_distance,
-
-
-            "putts_per_hole":
-
-                stats.putts_per_hole,
-
-
-            # -------------------------------------------------
-            # Last Round
-            # -------------------------------------------------
-
-            "last_round_gir":
-
-                stats.last_round_gir,
-
-
-            "last_round_green_reached":
-
-                stats.last_round_green_reached,
-
-
-            "last_round_driver_distance":
-
-                stats.last_round_driver_distance,
-
-
-            "last_round_putts":
-
-                stats.last_round_putts,
-
-
-            # -------------------------------------------------
-            # Current Form
-            # -------------------------------------------------
-
-            "recent_score":
-
-                stats.recent_score,
-
-
-            "recent_gir":
-
-                stats.recent_gir,
-
-
-            "recent_putts_per_hole":
-
-                stats.recent_putts_per_hole,
-
-
-            "recent_driver_distance":
-
-                stats.recent_driver_distance,
-                
-            "recent_green_reached":
-                stats.recent_green_reached,
-
-
-            # -------------------------------------------------
-            # Trends
-            # -------------------------------------------------
-
-            "score_trend":
-
-                stats.score_trend,
-
-
-            "gir_trend":
-
-                stats.gir_trend,
-
-
-            "green_reached_trend":
-
-                stats.green_reached_trend,
-
-
-            "driver_trend":
-
-                stats.driver_trend,
-
-
-            "putts_per_hole_trend":
-
-                stats.putts_per_hole_trend,
-                
-            "ten_round_score":
-                stats.ten_round_score,
-
-            "ten_round_gir":
-                stats.ten_round_gir,
-
-            "ten_round_green_reached":
-                stats.ten_round_green_reached,
-
-            "ten_round_driver_distance":
-                stats.ten_round_driver_distance,
-
-            "ten_round_putts_per_hole":
-                stats.ten_round_putts_per_hole,
-                
-                
-
-        }
-
-    # ---------------------------------------------------------
-    # Performance Index
-    # ---------------------------------------------------------
-
-    def performance_index(
-        self,
-    ) -> PerformanceIndex:
-
-        performance = PerformanceAnalyzer(
+        stats = PerformanceAnalyzer(
 
             self.repository
 
         ).analyze()
 
 
-        analyzer = PerformanceIndexAnalyzer(
+        performance_index = PerformanceIndexAnalyzer(
 
-            performance
+            stats
 
-        )
+        ).analyze()
 
 
-        return analyzer.analyze()
+        return {
+
+
+            "performance": {
+
+
+                # -------------------------------------------------
+                # Lifetime
+                # -------------------------------------------------
+
+                "average_score":
+
+                    stats.average_score,
+
+
+                "average_vs_par":
+
+                    stats.average_vs_par,
+
+
+                "par3_average":
+
+                    stats.par3_average,
+
+
+                "par4_average":
+
+                    stats.par4_average,
+
+
+                "par5_average":
+
+                    stats.par5_average,
+
+
+                "gir":
+
+                    stats.gir,
+
+
+                "green_reached":
+
+                    stats.green_reached,
+
+
+                "driver_distance":
+
+                    stats.driver_distance,
+
+
+                "putts_per_hole":
+
+                    stats.putts_per_hole,
+
+
+                # -------------------------------------------------
+                # Last Round
+                # -------------------------------------------------
+
+                "last_round_gir":
+
+                    stats.last_round_gir,
+
+
+                "last_round_green_reached":
+
+                    stats.last_round_green_reached,
+
+
+                "last_round_driver_distance":
+
+                    stats.last_round_driver_distance,
+
+
+                "last_round_putts":
+
+                    stats.last_round_putts,
+
+
+                # -------------------------------------------------
+                # Current Form
+                # -------------------------------------------------
+
+                "recent_score":
+
+                    stats.recent_score,
+
+
+                "recent_gir":
+
+                    stats.recent_gir,
+
+
+                "recent_putts_per_hole":
+
+                    stats.recent_putts_per_hole,
+
+
+                "recent_driver_distance":
+
+                    stats.recent_driver_distance,
+                    
+                "recent_green_reached":
+                    stats.recent_green_reached,
+
+
+                # -------------------------------------------------
+                # Trends
+                # -------------------------------------------------
+
+                "score_trend":
+
+                    stats.score_trend,
+
+
+                "gir_trend":
+
+                    stats.gir_trend,
+
+
+                "green_reached_trend":
+
+                    stats.green_reached_trend,
+
+
+                "driver_trend":
+
+                    stats.driver_trend,
+
+
+                "putts_per_hole_trend":
+
+                    stats.putts_per_hole_trend,
+                    
+                "ten_round_score":
+                    stats.ten_round_score,
+
+                "ten_round_gir":
+                    stats.ten_round_gir,
+
+                "ten_round_green_reached":
+                    stats.ten_round_green_reached,
+
+                "ten_round_driver_distance":
+                    stats.ten_round_driver_distance,
+
+                "ten_round_putts_per_hole":
+                    stats.ten_round_putts_per_hole,
+
+            },
+
+
+            "performance_index":
+                performance_index,
+
+        }
 
     # ---------------------------------------------------------
     # Clubs
@@ -795,37 +842,6 @@ class API:
         )
 
 
-
-    # ---------------------------------------------------------
-    # Performance placeholder compatibility
-    # ---------------------------------------------------------
-
-    def performance_old(
-        self,
-    ) -> Performance:
-
-
-        dashboard = self.dashboard()
-
-
-
-        return Performance(
-
-            handicap=dashboard.handicap,
-
-            average_score=dashboard.average_score,
-
-            average_putts=0,
-
-            fairways_hit=0,
-
-            greens_in_regulation=0,
-
-            driving_distance=(
-                dashboard.driver_average or 0
-            )
-
-        )
     # ---------------------------------------------------------
     # Insights
     # ---------------------------------------------------------
@@ -910,6 +926,88 @@ class API:
                     report.putting.practice,
 
             },
+
+        }
+
+    # ---------------------------------------------------------
+    # Course Ratings
+    # ---------------------------------------------------------
+    #
+    # Backs the Settings page's course rating editor — lets the player
+    # add a course Golf4Watch doesn't have a rating for yet, or correct
+    # one of the estimates from the initial research pass.
+    #
+
+    def course_ratings(
+        self,
+    ):
+
+        return {
+
+            "items": [
+
+                {
+
+                    "course":
+                        row.course,
+
+                    "course_rating":
+                        row.course_rating,
+
+                    "slope_rating":
+                        row.slope_rating,
+
+                    "rating_basis_holes":
+                        row.rating_basis_holes,
+
+                    "note":
+                        row.note,
+
+                }
+
+                for row in self.repository.get_course_ratings()
+
+            ]
+
+        }
+
+    def save_course_rating(
+        self,
+        course: str,
+        course_rating: float,
+        slope_rating: int,
+        rating_basis_holes: int,
+        note: str | None = None,
+    ):
+
+        self.repository.save_course_rating(
+            course=course,
+            course_rating=course_rating,
+            slope_rating=slope_rating,
+            rating_basis_holes=rating_basis_holes,
+            note=note,
+        )
+
+        return {
+
+            "status":
+                "success",
+
+        }
+
+    def delete_course_rating(
+        self,
+        course: str,
+    ):
+
+        self.repository.delete_course_rating(
+            course
+        )
+
+        return {
+
+            "status":
+                "success",
 
         }
 

@@ -1,6 +1,24 @@
 import Foundation
 import Combine
 
+enum CourseSearchError: LocalizedError {
+
+    case noSavedLogin
+
+    var errorDescription: String? {
+
+        switch self {
+
+        case .noSavedLogin:
+
+            return "Save your Golf4Watch login first — sync with \"remember me\" checked, then try searching again."
+
+        }
+
+    }
+
+}
+
 @MainActor
 final class AppModel: ObservableObject {
 
@@ -121,7 +139,7 @@ final class AppModel: ObservableObject {
             score: 0,
             par: 0,
             putts: 0,
-            stableford: 0,
+            stableford: nil,
             course: "",
             date: Date(),
             holes: [],
@@ -251,11 +269,7 @@ final class AppModel: ObservableObject {
             }
             
             group.addTask {
-                await self.loadPerformance()
-            }
-            
-            group.addTask {
-                await self.loadPerformanceIndex()
+                await self.loadPerformanceBundle()
             }
             
             group.addTask {
@@ -335,6 +349,93 @@ final class AppModel: ObservableObject {
         persistRoundDetailCache()
 
         return detail
+
+    }
+
+    /// Empties both the in-memory cache and the on-disk file, so the next
+    /// time any round is opened it's fetched fresh from Python rather than
+    /// returning a stale cached value. Exposed for Settings — useful after
+    /// a calculation change, or just to force a clean refetch, without
+    /// having to go find and delete the cache file by hand (which is what
+    /// this replaces).
+    func clearRoundDetailCache() {
+
+        roundDetailCache = [:]
+
+        persistRoundDetailCache()
+
+    }
+
+    // MARK: - Course Ratings
+
+    func courseRatings() async -> [CourseRating] {
+
+        await Task.detached {
+
+            self.dataService.getCourseRatings()
+
+        }.value
+
+    }
+
+    func saveCourseRating(
+        course: String,
+        courseRating: Double,
+        slopeRating: Int,
+        ratingBasisHoles: Int,
+        note: String?
+    ) async throws {
+
+        try await Task.detached {
+
+            try self.dataService.saveCourseRating(
+                course: course,
+                courseRating: courseRating,
+                slopeRating: slopeRating,
+                ratingBasisHoles: ratingBasisHoles,
+                note: note
+            )
+
+        }.value
+
+    }
+
+    func deleteCourseRating(
+        course: String
+    ) async throws {
+
+        try await Task.detached {
+
+            try self.dataService.deleteCourseRating(
+                course: course
+            )
+
+        }.value
+
+    }
+
+    /// Searches Golf4Watch's own course directory. Uses the Golf4Watch
+    /// login saved in Keychain (the same one "remember me" on the sync
+    /// screen saves) rather than asking for it again here.
+    func searchCourses(
+        query: String
+    ) async throws -> [CourseSearchResult] {
+
+        guard let credentials = KeychainService.shared.load() else {
+
+            throw CourseSearchError.noSavedLogin
+
+        }
+
+        return try await Task.detached {
+
+            try self.dataService.searchCourses(
+                query: query,
+                email: credentials.email,
+                password: credentials.password
+            )
+
+        }.value
 
     }
 
@@ -521,27 +622,16 @@ final class AppModel: ObservableObject {
         
     }
     
-    private func loadPerformance() async {
+    private func loadPerformanceBundle() async {
         
         let value = await Task.detached {
             
-            self.dataService.getPerformance()
+            self.dataService.getPerformanceBundle()
             
         }.value
         
-        performance = value
-        
-    }
-    
-    private func loadPerformanceIndex() async {
-        
-        let value = await Task.detached {
-            
-            self.dataService.getPerformanceIndex()
-            
-        }.value
-        
-        performanceIndex = value
+        performance = value.performance
+        performanceIndex = value.performanceIndex
         
     }
     

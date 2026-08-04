@@ -67,6 +67,15 @@ struct SidebarView: View {
                     NavigationItem.insights
                 )
 
+
+                Label(
+                    "Settings",
+                    systemImage: "gearshape"
+                )
+                .tag(
+                    NavigationItem.settings
+                )
+
             }
             .listStyle(
                 .sidebar
@@ -126,3 +135,4 @@ struct SidebarView_Previews: PreviewProvider {
     }
 
 }
+

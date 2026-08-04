@@ -13,13 +13,11 @@ Calculates:
 
 from __future__ import annotations
 
-import os
-
 from dataclasses import dataclass
 from statistics import mean
 
 from .repository import Repository
-from .html_round import HTMLRoundParser
+from .html_round import RoundDetailData, HoleDetail as HTMLHoleDetail
 from .club import ClubAnalyzer
 
 
@@ -115,8 +113,6 @@ class PerformanceAnalyzer:
     ):
 
         self.repository = repository
-
-        self.html_parser = HTMLRoundParser()
 
 
 
@@ -298,27 +294,37 @@ class PerformanceAnalyzer:
 
         result = []
 
-
+        holes_by_round = self._holes_by_round()
 
         for r in self.repository.get_rounds():
 
-
-            detail = self._load_round(
-                r.id
+            holes = holes_by_round.get(
+                r.id,
+                [],
             )
 
-
-            if detail is None:
-
-                continue
-
-
-
-            if len(detail.holes) == 0:
+            if len(holes) == 0:
 
                 continue
 
+            detail = RoundDetailData(
 
+                holes=[
+
+                    HTMLHoleDetail(
+                        hole=hole.hole,
+                        par=hole.par,
+                        score=hole.score,
+                        putts=hole.putts,
+                    )
+
+                    for hole in holes
+
+                ],
+
+                shots=[],
+
+            )
 
             result.append(
                 (
@@ -817,29 +823,3 @@ class PerformanceAnalyzer:
 
         )
 
-
-
-    # ---------------------------------------------------------
-    # HTML
-    # ---------------------------------------------------------
-
-    def _load_round(
-        self,
-        round_id,
-    ):
-
-
-        filename = os.path.join(
-
-            "data",
-
-            "html",
-
-            f"{round_id}.html"
-
-        )
-
-
-        return self.html_parser.parse(
-            filename
-        )

@@ -62,6 +62,9 @@
 		92D8E476301FACBC005F4A4B /* NoDataView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92D8E475301FACBC005F4A4B /* NoDataView.swift */; };
 		92E66B333011306600C48EBF /* ExecutiveSummaryWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92E66B323011306600C48EBF /* ExecutiveSummaryWidget.swift */; };
 		92E66B35301141A200C48EBF /* InsightReport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92E66B34301141A200C48EBF /* InsightReport.swift */; };
+		92F07F5E3021115200564C95 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92F07F5D3021115200564C95 /* SettingsView.swift */; };
+		92F07F6030211DA400564C95 /* CourseRating.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92F07F5F30211DA400564C95 /* CourseRating.swift */; };
+		92F07F633021B38E00564C95 /* CourseSearchResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92F07F613021B38D00564C95 /* CourseSearchResult.swift */; };
 		92FEDEC83017558F002149EB /* CoursesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92FEDEC73017558F002149EB /* CoursesView.swift */; };
 		92FEDECA30175B8D002149EB /* CourseDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92FEDEC930175B8D002149EB /* CourseDetailView.swift */; };
 		92FEDF033017635F002149EB /* HoleDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92FEDF023017635F002149EB /* HoleDetailView.swift */; };
@@ -144,6 +147,9 @@
 		92D8E475301FACBC005F4A4B /* NoDataView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = NoDataView.swift; sourceTree = "<group>"; };
 		92E66B323011306600C48EBF /* ExecutiveSummaryWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExecutiveSummaryWidget.swift; sourceTree = "<group>"; };
 		92E66B34301141A200C48EBF /* InsightReport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsightReport.swift; sourceTree = "<group>"; };
+		92F07F5D3021115200564C95 /* SettingsView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		92F07F5F30211DA400564C95 /* CourseRating.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CourseRating.swift; sourceTree = "<group>"; };
+		92F07F613021B38D00564C95 /* CourseSearchResult.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CourseSearchResult.swift; sourceTree = "<group>"; };
 		92FEDEC73017558F002149EB /* CoursesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoursesView.swift; sourceTree = "<group>"; };
 		92FEDEC930175B8D002149EB /* CourseDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CourseDetailView.swift; sourceTree = "<group>"; };
 		92FEDF023017635F002149EB /* HoleDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoleDetailView.swift; sourceTree = "<group>"; };
@@ -299,13 +305,14 @@
 				92FEDEC630175565002149EB /* Courses */,
 				928B82133014918800177E4B /* Clubs */,
 				922A7DCD300FB1AE0036A677 /* Home */,
-				922AA1863002527C0086E326 /* RoundsView.swift */,
-				922AA188300252FF0086E326 /* RoundDetailView.swift */,
-				922AA161300249090086E326 /* PerformanceView.swift */,
+				92094125300CA35A00EFACDC /* ClubExpandableRow.swift */,
 				925EB8753004C03800B69D96 /* ComparisonHeader.swift */,
 				925EB8773004C54500B69D96 /* InsightsView.swift */,
 				921AEE6A3007FAB50038BB43 /* LoginView.swift */,
-				92094125300CA35A00EFACDC /* ClubExpandableRow.swift */,
+				922AA1863002527C0086E326 /* RoundsView.swift */,
+				922AA188300252FF0086E326 /* RoundDetailView.swift */,
+				92F07F5D3021115200564C95 /* SettingsView.swift */,
+				922AA161300249090086E326 /* PerformanceView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -363,6 +370,8 @@
 		92FEDEC630175565002149EB /* Courses */ = {
 			isa = PBXGroup;
 			children = (
+				92F07F613021B38D00564C95 /* CourseSearchResult.swift */,
+				92F07F5F30211DA400564C95 /* CourseRating.swift */,
 				92FEDEC73017558F002149EB /* CoursesView.swift */,
 				92FEDEC930175B8D002149EB /* CourseDetailView.swift */,
 				92FEDF023017635F002149EB /* HoleDetailView.swift */,
@@ -513,6 +522,7 @@
 				92FEDF033017635F002149EB /* HoleDetailView.swift in Sources */,
 				922AA18F300260300086E326 /* ClubsView.swift in Sources */,
 				921AEE6D3008026F0038BB43 /* KeychainService.swift in Sources */,
+				92F07F633021B38E00564C95 /* CourseSearchResult.swift in Sources */,
 				925EB8783004C54500B69D96 /* InsightsView.swift in Sources */,
 				922AA166300249640086E326 /* Design.swift in Sources */,
 				925EB8763004C03800B69D96 /* ComparisonHeader.swift in Sources */,
@@ -534,6 +544,7 @@
 				922AA17D30024C9F0086E326 /* AppModel.swift in Sources */,
 				922AE5463006AB3A006D89F9 /* PerformanceIndex.swift in Sources */,
 				92FEDEC83017558F002149EB /* CoursesView.swift in Sources */,
+				92F07F6030211DA400564C95 /* CourseRating.swift in Sources */,
 				922AA18130024D4C0086E326 /* NavigationItem.swift in Sources */,
 				922AA19330026C900086E326 /* PythonDataService.swift in Sources */,
 				922A7DD5300FB6090036A677 /* PerformanceWidget.swift in Sources */,
@@ -542,6 +553,7 @@
 				922AA16E30024A8B0086E326 /* Dashboard.swift in Sources */,
 				92AE4A793003BF18004172AD /* PerformanceData.swift in Sources */,
 				922AA17230024B000086E326 /* RoundDetail.swift in Sources */,
+				92F07F5E3021115200564C95 /* SettingsView.swift in Sources */,
 				9285F4483017EF690096668C /* Geometry.swift in Sources */,
 				922AA189300252FF0086E326 /* RoundDetailView.swift in Sources */,
 				922AA12A300248650086E326 /* fAIrwayApp.swift in Sources */,

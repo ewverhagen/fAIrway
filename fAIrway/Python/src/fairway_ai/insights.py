@@ -189,7 +189,7 @@ class InsightsAnalyzer:
 
             "gir": performance.last_round_gir,
 
-            "greens_reached": performance.last_round_green_reached,
+            "greens_reached_within_one_shot_of_regulation": performance.last_round_green_reached,
 
             "driver_distance": performance.last_round_driver_distance,
 
@@ -204,7 +204,7 @@ class InsightsAnalyzer:
 
         "gir": performance.recent_gir,
 
-        "greens_reached": performance.recent_green_reached,
+        "greens_reached_within_one_shot_of_regulation": performance.recent_green_reached,
 
         "driver_distance": performance.recent_driver_distance,
 
@@ -267,13 +267,19 @@ Use the language golfers actually use.
 
 Do not infer unmeasured events such as scrambling, recovery shots, birdie chances, par saves, club selection, or swing quality.
 
+"gir" and "greens_reached_within_one_shot_of_regulation" are two different, genuinely different-sized numbers, not two ways of saying the same thing — the second one is always higher because it also counts greens reached one shot late. Never use the bare word "greens" to describe the second one, since a reader will assume you mean strict GIR. If you cite the looser number, say so explicitly (e.g. "reached the green, counting one shot over" or similar) — do not present it as if it were the GIR percentage.
+
 Prefer:
 
-• hit more greens
 • create scoring opportunities
 • convert chances
 • lower scores
+• hit more greens
 • miss fewer greens
+• find more fairways
+• tighten dispersion off the tee
+• hole more putts
+• two-putt more often
 • build on the trend
 • steady
 • improving
@@ -296,6 +302,8 @@ Avoid:
 
 Choose the one insight the player is most likely to remember tomorrow and build the entire briefing around it.
 
+The closing focus must be driven by whichever specific number in the player statistics below most explains this round's result — tee game, approach, or putting, whichever one actually stands out. Do not default to greens in regulation as a reflex closing line; only close on greens if the statistics genuinely point there this time.
+
 Mention at most one or two statistics, but only if they strengthen your point.
 
 Every sentence should move the story forward. Remove anything that repeats or weakens the main message.
@@ -314,7 +322,7 @@ No fluff.
 No invented mechanics.
 No unnecessary numbers.
 • Read as one continuous narrative.
-End with one performance focus stated in one short sentence.
+End with one performance focus stated in one short sentence, chosen from whichever part of the game the statistics actually point to this round — not a generic closer.
 Avoid motivational language.
 follow this pattern: Observation → Impact → Focus
 Prefer simple golf language over descriptive language.
@@ -355,7 +363,12 @@ Player statistics:
         """
         Submit the prompt to the language model.
 
-        Returns the raw JSON response.
+        Returns the raw JSON response. The response shape is enforced
+        by the API itself via `text.format` (a JSON Schema), not just
+        by asking nicely in the prompt — this makes the malformed-JSON
+        branch in `_parse_response` a defensive fallback for genuine
+        API-level failures, rather than something to expect regularly
+        from a small model.
         """
 
         response = self._client.responses.create(
@@ -363,6 +376,45 @@ Player statistics:
             model="gpt-5.4-nano",
 
             input=prompt,
+
+            text={
+
+                "format": {
+
+                    "type": "json_schema",
+
+                    "name": "round_insight",
+
+                    "strict": True,
+
+                    "schema": {
+
+                        "type": "object",
+
+                        "properties": {
+
+                            "headline": {
+                                "type": "string",
+                            },
+
+                            "summary": {
+                                "type": "string",
+                            },
+
+                        },
+
+                        "required": [
+                            "headline",
+                            "summary",
+                        ],
+
+                        "additionalProperties": False,
+
+                    },
+
+                },
+
+            },
 
         )
 
@@ -393,6 +445,11 @@ Player statistics:
             )
 
         except json.JSONDecodeError:
+
+            # Shouldn't happen in practice now that _call_llm enforces
+            # the response shape via the API's own JSON Schema support —
+            # this is a defensive fallback for a genuine API-level
+            # failure, not the primary safeguard it used to be.
 
             return self._fallback_report(
 

@@ -10,20 +10,110 @@ final class KeychainService {
     // MARK: - Constants
 
     private let service = "com.erikverhagen.fAIrway"
-    private let account = "Golf4Watch"
 
-    // MARK: - Save
+    private enum Account {
+
+        static let golf4Watch = "Golf4Watch"
+        static let openAIAPIKey = "OpenAIAPIKey"
+
+    }
+
+    // MARK: - Golf4Watch Credentials
 
     func save(
         email: String,
         password: String
     ) {
 
-        delete()
+        saveString(
+            "\(email)\n\(password)",
+            account: Account.golf4Watch
+        )
 
-        let credentials = "\(email)\n\(password)"
+    }
 
-        guard let data = credentials.data(using: .utf8) else {
+    func load() -> (
+        email: String,
+        password: String
+    )? {
+
+        guard let string = loadString(
+            account: Account.golf4Watch
+        ) else {
+
+            return nil
+
+        }
+
+        let parts = string.components(
+            separatedBy: "\n"
+        )
+
+        guard parts.count == 2 else {
+
+            return nil
+
+        }
+
+        return (
+
+            email: parts[0],
+
+            password: parts[1]
+
+        )
+
+    }
+
+    func delete() {
+
+        delete(
+            account: Account.golf4Watch
+        )
+
+    }
+
+    // MARK: - OpenAI API Key
+
+    func saveAPIKey(
+        _ apiKey: String
+    ) {
+
+        saveString(
+            apiKey,
+            account: Account.openAIAPIKey
+        )
+
+    }
+
+    func loadAPIKey() -> String? {
+
+        loadString(
+            account: Account.openAIAPIKey
+        )
+
+    }
+
+    func deleteAPIKey() {
+
+        delete(
+            account: Account.openAIAPIKey
+        )
+
+    }
+
+    // MARK: - Generic Storage
+
+    private func saveString(
+        _ string: String,
+        account: String
+    ) {
+
+        delete(
+            account: account
+        )
+
+        guard let data = string.data(using: .utf8) else {
             return
         }
 
@@ -50,12 +140,9 @@ final class KeychainService {
 
     }
 
-    // MARK: - Load
-
-    func load() -> (
-        email: String,
-        password: String
-    )? {
+    private func loadString(
+        account: String
+    ) -> String? {
 
         let query: [String: Any] = [
 
@@ -96,29 +183,13 @@ final class KeychainService {
 
         }
 
-        let parts = string.components(
-            separatedBy: "\n"
-        )
-
-        guard parts.count == 2 else {
-
-            return nil
-
-        }
-
-        return (
-
-            email: parts[0],
-
-            password: parts[1]
-
-        )
+        return string
 
     }
 
-    // MARK: - Delete
-
-    func delete() {
+    private func delete(
+        account: String
+    ) {
 
         let query: [String: Any] = [
 
@@ -140,3 +211,4 @@ final class KeychainService {
     }
 
 }
+

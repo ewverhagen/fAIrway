@@ -162,6 +162,33 @@ struct RoundDetailView: View {
                                 value:
                                     detail?.puttsText ?? "-"
                             )
+
+
+                            Divider()
+
+
+                            MetricRow(
+                                title: "Stableford",
+                                value:
+                                    detail?.stablefordText ?? "-"
+                            )
+
+
+                            if detail?.stableford != nil {
+
+                                Text(
+                                    "* estimated — strokes spread evenly across holes, not by official stroke index"
+                                )
+                                .font(.caption2)
+                                .foregroundColor(.secondary)
+                                .multilineTextAlignment(.trailing)
+                                .frame(
+                                    maxWidth: .infinity,
+                                    alignment: .trailing
+                                )
+                                .padding(.top, 4)
+
+                            }
                             
                         }
                         
@@ -299,6 +326,30 @@ struct RoundDetailView: View {
                                 )
                                 
                             }
+
+                            Divider()
+
+                            HStack {
+
+                                Text("Stableford")
+
+                                Spacer()
+
+                                Text(
+                                    detail?.frontNineStablefordText ?? "-"
+                                )
+                                .frame(
+                                    width: 70
+                                )
+
+                                Text(
+                                    detail?.backNineStablefordText ?? "-"
+                                )
+                                .frame(
+                                    width: 70
+                                )
+
+                            }
                             
                         }
                         
@@ -346,6 +397,12 @@ struct RoundDetailView: View {
                             Text("Putts")
                                 .frame(
                                     width: 60,
+                                    alignment: .center
+                                )
+
+                            Text("Stableford")
+                                .frame(
+                                    width: 90,
                                     alignment: .center
                                 )
                             
@@ -438,6 +495,17 @@ struct RoundDetailView: View {
                                         width: 60,
                                         alignment: .center
                                     )
+
+                                Text(
+                                    hole.stablefordPointsText
+                                )
+                                .foregroundColor(
+                                    Design.Color.secondaryText
+                                )
+                                .frame(
+                                    width: 90,
+                                    alignment: .center
+                                )
                                 
                                 Group {
                                     
@@ -535,3 +603,4 @@ struct RoundDetailView: View {
         }
     }
 }
+

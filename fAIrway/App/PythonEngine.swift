@@ -43,6 +43,62 @@ final class PythonEngine {
 
     }
 
+    /// Splits a command string into arguments, treating a double-quoted
+    /// phrase as a single argument even if it contains spaces — e.g.
+    /// `sync "a@b.com" "some pass"` → ["sync", "a@b.com", "some pass"].
+    ///
+    /// The previous version split on every space first and only *then*
+    /// stripped quote characters, which meant quoting never actually did
+    /// anything for a value containing a space — it just silently split
+    /// into multiple arguments anyway. That happened to be harmless for
+    /// email/password (rarely have spaces), but a real problem once a
+    /// command needs a genuinely multi-word value, like a course name
+    /// ("Nieuwegeinse Golfclub zonder hazards") or a free-text note.
+    private static func tokenize(_ command: String) -> [String] {
+
+        var tokens: [String] = []
+        var current = ""
+        var insideQuotes = false
+
+        for character in command {
+
+            if character == "\"" {
+
+                insideQuotes.toggle()
+
+                continue
+
+            }
+
+            if character == " " && !insideQuotes {
+
+                if !current.isEmpty {
+
+                    tokens.append(current)
+
+                    current = ""
+
+                }
+
+                continue
+
+            }
+
+            current.append(character)
+
+        }
+
+        if !current.isEmpty {
+
+            tokens.append(current)
+
+        }
+
+        return tokens
+
+    }
+
+    @discardableResult
     func execute(command: String) throws -> Data {
 
         let process = Process()
@@ -60,13 +116,7 @@ final class PythonEngine {
             )
         }
 
-        let arguments = command
-            .split(separator: " ")
-            .map {
-                $0.trimmingCharacters(
-                    in: CharacterSet(charactersIn: "\"")
-                )
-            }
+        let arguments = Self.tokenize(command)
 
         process.arguments = [bridgeURL.path] + arguments
 
@@ -79,17 +129,14 @@ final class PythonEngine {
 
         var environment = ProcessInfo.processInfo.environment
 
-        let configURL = FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent(".fairway.json")
+        if let apiKey = KeychainService.shared.loadAPIKey() {
 
-        if
-            let data = try? Data(contentsOf: configURL),
-            let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-            let apiKey = json["openai_api_key"] as? String
-        {
             environment["OPENAI_API_KEY"] = apiKey
+
         } else {
-            print("WARNING: ~/.fairway.json not found or missing openai_api_key")
+
+            print("WARNING: no OpenAI API key saved — set one in Settings.")
+
         }
 
         process.environment = environment

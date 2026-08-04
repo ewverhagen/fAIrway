@@ -208,7 +208,7 @@ class InsightsAnalyzer:
 
             "gir": performance.gir,
 
-            "greens_reached": performance.green_reached,
+            "greens_reached_within_one_shot_of_regulation": performance.green_reached,
 
             "driver_distance": performance.driver_distance,
 
@@ -226,7 +226,7 @@ class InsightsAnalyzer:
 
             "gir": performance.last_round_gir,
 
-            "greens_reached": performance.last_round_green_reached,
+            "greens_reached_within_one_shot_of_regulation": performance.last_round_green_reached,
 
             "driver_distance": performance.last_round_driver_distance,
 
@@ -240,7 +240,7 @@ class InsightsAnalyzer:
 
             "gir": performance.recent_gir,
 
-            "greens_reached": performance.recent_green_reached,
+            "greens_reached_within_one_shot_of_regulation": performance.recent_green_reached,
 
             "driver_distance": performance.recent_driver_distance,
 
@@ -254,7 +254,7 @@ class InsightsAnalyzer:
 
             "gir": performance.ten_round_gir,
 
-            "greens_reached": performance.ten_round_green_reached,
+            "greens_reached_within_one_shot_of_regulation": performance.ten_round_green_reached,
 
             "driver_distance": performance.ten_round_driver_distance,
 
@@ -268,7 +268,7 @@ class InsightsAnalyzer:
 
             "gir": performance.gir_trend,
 
-            "greens_reached": performance.green_reached_trend,
+            "greens_reached_within_one_shot_of_regulation": performance.green_reached_trend,
 
             "driver_distance": performance.driver_trend,
 
@@ -357,6 +357,8 @@ Begin with your overall conclusion for this area, explain the most important tre
 Combine multiple time periods into one coaching conclusion rather than describing each comparison separately.
 
 Do not infer swing mechanics, equipment issues or technical faults unless they are directly supported by the data.
+
+"gir" and "greens_reached_within_one_shot_of_regulation" are two different, genuinely different-sized numbers, not two ways of saying the same thing — the second one is always higher because it also counts greens reached one shot late. Never use the bare word "greens" to describe the second one, since a reader will assume you mean strict GIR. If you cite the looser number, say so explicitly (e.g. "reached the green, counting one shot over" or similar) — do not present it as if it were the GIR percentage.
 
 If the statistics do not strongly support a conclusion, choose a balanced assessment rather than overstating the evidence.
 
@@ -467,14 +469,117 @@ Player statistics:
         """
         Submit the prompt to the language model.
 
-        Returns the raw JSON response.
+        Returns the raw JSON response. The response shape is enforced
+        by the API itself via `text.format` (a JSON Schema), not just
+        by asking nicely in the prompt — this makes the malformed-JSON
+        branch in `_parse_response` a defensive fallback for genuine
+        API-level failures, rather than something to expect regularly
+        from a small model.
         """
+
+        section_schema = {
+
+            "type": "object",
+
+            "properties": {
+
+                "status": {
+
+                    "type": "string",
+
+                    "enum": [
+                        "excellent",
+                        "good",
+                        "average",
+                        "needs_work",
+                    ],
+
+                },
+
+                "assessment": {
+                    "type": "string",
+                },
+
+                "strength": {
+                    "type": "string",
+                },
+
+                "opportunity": {
+                    "type": "string",
+                },
+
+                "practice": {
+
+                    "type": "array",
+
+                    "items": {
+                        "type": "string",
+                    },
+
+                    # Not enforcing "exactly 3" here: OpenAI's strict
+                    # structured-output mode only supports a limited
+                    # subset of JSON Schema, and array minItems/maxItems
+                    # aren't part of it. The prompt's own instruction
+                    # ("Recommend exactly three practical practice
+                    # drills") is what keeps this at three.
+
+                },
+
+            },
+
+            "required": [
+                "status",
+                "assessment",
+                "strength",
+                "opportunity",
+                "practice",
+            ],
+
+            "additionalProperties": False,
+
+        }
 
         response = self._client.responses.create(
 
             model="gpt-5.4-nano",
 
             input=prompt,
+
+            text={
+
+                "format": {
+
+                    "type": "json_schema",
+
+                    "name": "coaching_insights",
+
+                    "strict": True,
+
+                    "schema": {
+
+                        "type": "object",
+
+                        "properties": {
+
+                            "tee_game": section_schema,
+                            "approach": section_schema,
+                            "putting": section_schema,
+
+                        },
+
+                        "required": [
+                            "tee_game",
+                            "approach",
+                            "putting",
+                        ],
+
+                        "additionalProperties": False,
+
+                    },
+
+                },
+
+            },
 
         )
 
@@ -505,6 +610,11 @@ Player statistics:
             )
 
         except json.JSONDecodeError:
+
+            # Shouldn't happen in practice now that _call_llm enforces
+            # the response shape via the API's own JSON Schema support —
+            # this is a defensive fallback for a genuine API-level
+            # failure, not the primary safeguard it used to be.
 
             return self._fallback_report(
 

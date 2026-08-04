@@ -95,3 +95,21 @@ class ShotWithRound:
 
     score: int
 
+
+# ---------------------------------------------------------
+# Course Rating
+# ---------------------------------------------------------
+
+@dataclass
+class CourseRatingRow:
+
+    course: str
+
+    course_rating: float
+
+    slope_rating: int
+
+    rating_basis_holes: int
+
+    note: str | None
+

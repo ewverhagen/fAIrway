@@ -7,7 +7,13 @@ struct RoundDetail: Codable {
     let par: Int
     let putts: Int
 
-    let stableford: Int
+    /// nil when there isn't enough round history yet before this
+    /// round's date to have a Handicap Index to base it on, or the
+    /// course isn't one `handicap.py` has rating/slope data for. See
+    /// `stableford.py` — always an estimate today (strokes are spread
+    /// evenly across holes rather than allocated by real stroke index,
+    /// since that data isn't available anywhere yet).
+    let stableford: Int?
 
     let course: String
     let date: Date
@@ -40,6 +46,10 @@ struct HoleDetail: Identifiable, Codable {
     let score: Int
     let putts: Int
 
+    /// See `RoundDetail.stableford` — same estimate caveat applies
+    /// per-hole.
+    let stablefordPoints: Int?
+
     var fairway: FairwayHit = .none
 
     // `id` is deliberately left out here — it's just a fresh identifier
@@ -54,6 +64,7 @@ struct HoleDetail: Identifiable, Codable {
         case par
         case score
         case putts
+        case stablefordPoints
         case fairway
 
     }
@@ -114,9 +125,15 @@ extension RoundDetail {
     }
 
 
+    /// "34*" when available (the asterisk is the estimate marker — see
+    /// `RoundDetail.stableford`'s doc comment), "—" otherwise.
     var stablefordText: String {
 
-        "\(stableford)"
+        guard let stableford else {
+            return "—"
+        }
+
+        return "\(stableford)*"
 
     }
 
@@ -252,6 +269,51 @@ extension RoundDetail {
     }
 
 
+    /// nil if any hole in this nine is missing a Stableford value —
+    /// a partial sum would be misleading rather than just absent.
+    var frontNineStableford: Int? {
+
+        sumStableford(
+            of: frontNineHoles
+        )
+
+    }
+
+
+    var backNineStableford: Int? {
+
+        sumStableford(
+            of: backNineHoles
+        )
+
+    }
+
+
+    private func sumStableford(
+        of holes: [HoleDetail]
+    ) -> Int? {
+
+        guard !holes.isEmpty else {
+            return nil
+        }
+
+        var total = 0
+
+        for hole in holes {
+
+            guard let points = hole.stablefordPoints else {
+                return nil
+            }
+
+            total += points
+
+        }
+
+        return total
+
+    }
+
+
 
     var frontNineScoreText: String {
 
@@ -280,6 +342,20 @@ extension RoundDetail {
     var backNinePuttsText: String {
 
         "\(backNinePutts)"
+
+    }
+
+
+    var frontNineStablefordText: String {
+
+        frontNineStableford.map { "\($0)*" } ?? "—"
+
+    }
+
+
+    var backNineStablefordText: String {
+
+        backNineStableford.map { "\($0)*" } ?? "—"
 
     }
 
@@ -353,6 +429,13 @@ extension HoleDetail {
     var puttsText: String {
 
         "\(putts)"
+
+    }
+
+
+    var stablefordPointsText: String {
+
+        stablefordPoints.map { "\($0)" } ?? "—"
 
     }
 
